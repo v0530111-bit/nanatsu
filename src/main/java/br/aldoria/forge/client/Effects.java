@@ -108,16 +108,16 @@ public final class Effects {
                         double angle = i * Math.PI / 3 + now / 220.0;
                         Vec3 shard = at.add(Math.cos(angle) * e.size(), 1 + Math.sin(now / 300.0 + i) * 0.25,
                                 Math.sin(angle) * e.size());
-                        ribbon(out, m, shard.add(0, -0.45, 0), shard.add(0, 0.45, 0), 0.13f, c, 0.9f);
-                        ribbon(out, m, shard.add(0, -0.25, 0), shard.add(0, 0.25, 0), 0.05f, 0xFFFFFF, 1);
+                        crystal(out, m, shard, 0.2, 0.5, 0x4A5CFF, 0.85f);
+                        crystal(out, m, shard, 0.08, 0.28, c, 0.9f);
                     }
                     ring(out, m, at.add(0, 0.05, 0), e.size() + 0.1f, e.size() - 0.1f, 0.01f, c, 0.5f);
                 }
                 case EffectPacket.METEOR -> {
                     Vec3 head = at.add(e.dir().scale(1 - t));
                     Vec3 tail = head.add(e.dir().scale(0.25));
-                    ribbon(out, m, head, tail, e.size(), c, 0.8f);
-                    ribbon(out, m, head, head.add(e.dir().scale(0.06)), e.size() * 0.6f, 0xFFFFFF, 1);
+                    spike(out, m, head, tail.add(e.dir().scale(0.15)), e.size() * 0.5f, c, 0.9f);
+                    crystal(out, m, head, e.size() * 0.45, e.size() * 0.6, c, 1);
                 }
                 default -> { }
             }
@@ -162,6 +162,21 @@ public final class Effects {
                     at.add(Math.cos(b) * inner, y, Math.sin(b) * inner),
                     at.add(Math.cos(a) * inner, y, Math.sin(a) * inner), color, alpha);
         }
+    }
+
+    /** Losango em dois planos cruzados. */
+    private static void crystal(VertexConsumer out, Matrix4f m, Vec3 at, double width, double height,
+                                int color, float alpha) {
+        Vec3 top = at.add(0, height, 0), bottom = at.add(0, -height, 0);
+        quad(out, m, top, at.add(width, 0, 0), bottom, at.add(-width, 0, 0), color, alpha);
+        quad(out, m, top, at.add(0, 0, width), bottom, at.add(0, 0, -width), color, alpha);
+    }
+
+    /** Cauda que afina até um ponto. */
+    private static void spike(VertexConsumer out, Matrix4f m, Vec3 head, Vec3 tip, float width,
+                              int color, float alpha) {
+        quad(out, m, head.add(width, 0, 0), tip, tip, head.add(-width, 0, 0), color, alpha);
+        quad(out, m, head.add(0, 0, width), tip, tip, head.add(0, 0, -width), color, alpha);
     }
 
     /** Duas fitas cruzadas entre dois pontos. */
