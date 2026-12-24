@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "IDI",
+  "ISI",
+  " S "
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_block"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "item": "aldoria:martelo_abalo",
+  "count": 1
+ }
+}

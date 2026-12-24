@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "D",
+  "D",
+  "G"
+ ],
+ "key": {
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "item": "aldoria:lamina_crepusculo",
+  "count": 1
+ }
+}

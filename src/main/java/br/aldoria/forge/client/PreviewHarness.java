@@ -2,6 +2,17 @@ package br.aldoria.forge.client;
 
 import br.aldoria.core.PlayerProfile;
 import br.aldoria.core.Race;
+import br.aldoria.forge.entity.Regent;
+import br.aldoria.forge.item.VesperLance;
+import br.aldoria.forge.registry.ModContent;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.CameraType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import br.aldoria.forge.AldoriaMod;
 import br.aldoria.forge.ProfileProvider;
 import br.aldoria.forge.net.ActionPacket;
@@ -36,6 +47,8 @@ public final class PreviewHarness {
     private static final Logger LOG = LogUtils.getLogger();
     private static AldoriaScreen screen;
     private static Zombie zombie;
+    private static Regent regent;
+    private static final List<Mob> TARGETS = new ArrayList<>();
     private static boolean creating;
     private static int ticks, failures;
     private static float healthBefore;
@@ -91,21 +104,106 @@ public final class PreviewHarness {
                 shot(mc, "hud_desperto");
                 send(ActionPacket.dodge());
             }
-            case 340 -> {
+            case 330 -> server((s, p) -> {
+                if (zombie != null) zombie.discard();
+                p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 12);
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.VESPER.get()));
+                p.serverLevel().setDayTime(13000);
+                spawnTargets(p);
+            });
+            case 370 -> lance(VesperLance.Mode.COMET);
+            case 380 -> use(mc);
+            case 420 -> {
+                checkTargets("lanca: cometa");
+                server((s, p) -> spawnTargets(p));
+                lance(VesperLance.Mode.ORBIT);
+            }
+            case 440 -> use(mc);
+            case 460 -> lance(VesperLance.Mode.METEOR);
+            case 475 -> {
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                use(mc);
+            }
+            case 498 -> shot(mc, "print1");
+            case 540 -> {
+                checkTargets("lanca: orbita e meteoros");
+                server((s, p) -> spawnTargets(p));
+                lance(VesperLance.Mode.CONSTELLATION);
+            }
+            case 550 -> use(mc);
+            case 600 -> {
+                checkTargets("lanca: constelacao");
+                server((s, p) -> {
+                    clearMobs(p);
+                    p.setInvulnerable(true);
+                    regent = ModContent.REGENT.get().spawn(p.serverLevel(), new BlockPos(0, 200, 8),
+                            MobSpawnType.COMMAND);
+                });
+            }
+            case 640 -> server((s, p) -> regent.setHealth(regent.getMaxHealth() * 0.5f));
+            case 680 -> {
+                server((s, p) -> check(regent.phase() == 2, "chefe: fase 2"));
+                server((s, p) -> regent.setHealth(regent.getMaxHealth() * 0.25f));
+                lance(VesperLance.Mode.ORBIT);
+            }
+            case 690 -> use(mc);
+            case 725 -> {
+                server((s, p) -> check(regent.phase() == 3, "chefe: fase 3"));
+                shot(mc, "print2");
+            }
+            case 740 -> server((s, p) -> {
+                regent.invulnerableTime = 0;
+                regent.hurt(p.damageSources().playerAttack(p), 100000);
+            });
+            case 780 -> {
+                server((s, p) -> check(!p.serverLevel().getEntitiesOfClass(ItemEntity.class,
+                        p.getBoundingBox().inflate(30),
+                        e -> e.getItem().is(ModContent.FRAGMENT.get())).isEmpty(), "chefe: recompensa"));
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
                 screen = new AldoriaScreen();
+                screen.showTab(4);
                 mc.setScreen(screen);
             }
-            case 400, 460, 520, 580 -> {
-                int tab = (ticks - 400) / 60;
-                shot(mc, "aba" + (tab + 1));
-                if (tab < 3) screen.showTab(tab + 1);
-            }
-            case 620 -> {
+            case 840 -> shot(mc, "print3");
+            case 880 -> {
                 LOG.info("ALDORIA_TEST DONE falhas={}", failures);
                 mc.stop();
             }
             default -> { }
         }
+    }
+
+    private static void use(Minecraft mc) {
+        mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+    }
+
+    /** Escolhe o modo e zera recarga e energia, só para o teste. */
+    private static void lance(VesperLance.Mode mode) {
+        server((s, p) -> {
+            p.getMainHandItem().getOrCreateTag().putInt("mode", mode.ordinal());
+            p.getCooldowns().removeCooldown(ModContent.VESPER.get());
+            p.getCapability(ProfileProvider.PROFILE).ifPresent(PlayerProfile::refill);
+        });
+    }
+
+    private static void clearMobs(ServerPlayer player) {
+        player.serverLevel().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40)).forEach(Mob::discard);
+        TARGETS.clear();
+    }
+
+    private static void spawnTargets(ServerPlayer player) {
+        clearMobs(player);
+        for (int i = -1; i <= 1; i++) {
+            Mob mob = ModContent.SHADE.get().create(player.serverLevel());
+            mob.moveTo(0.5 + i * 2.2, 200, i == 0 ? 5.5 : 2.5, 180, 0);
+            mob.setNoAi(true);
+            player.serverLevel().addFreshEntity(mob);
+            TARGETS.add(mob);
+        }
+    }
+
+    private static void checkTargets(String what) {
+        server((s, p) -> check(TARGETS.stream().anyMatch(m -> m.getHealth() < m.getMaxHealth()), what));
     }
 
     private interface ServerTask {

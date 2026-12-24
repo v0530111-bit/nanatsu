@@ -27,6 +27,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: capturas, path: run/screenshots/ }
+      - name: Guardar os prints em um branch
+        if: always()
+        run: |
+          ls run/screenshots/print*.png || exit 0
+          mkdir /tmp/prints && cp run/screenshots/*.png /tmp/prints/ && cd /tmp/prints
+          git init -q -b capturas && git add . 
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "prints do teste em jogo"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" capturas
       - name: Publicar o .jar para download direto
         if: github.ref == 'refs/heads/claude/aldoria-base'
         env: { GH_TOKEN: '${{ github.token }}' }

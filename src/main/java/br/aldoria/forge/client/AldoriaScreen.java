@@ -4,7 +4,11 @@ import br.aldoria.core.PlayerProfile;
 import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
+import br.aldoria.forge.item.VesperLance;
 import br.aldoria.forge.net.ActionPacket;
+import br.aldoria.forge.registry.ModContent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import br.aldoria.forge.net.Network;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
@@ -26,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 public final class AldoriaScreen extends Screen {
     private static final int W = 340, H = 220;
     private static final int GOLD = 0xFFE8C46A, TEXT = 0xFFF2EBDD, MUTED = 0xFF9C94AD, DARK = 0xFF17131F;
-    private static final String[] TABS = {"hero", "race", "stats", "power"};
+    private static final String[] TABS = {"hero", "race", "stats", "power", "arms"};
     private static final int[] RACE_COLORS = {0xFFE3A857, 0xFFB5459E, 0xFF7FD4F5, 0xFF7EDB85, 0xFFC97B4A, 0xFFE0475B};
 
     private record Button(int x, int y, int w, int h, Runnable action) {}
@@ -98,7 +102,8 @@ public final class AldoriaScreen extends Screen {
             case 0 -> hero(g, off, mx, my, now);
             case 1 -> race(g, off, mx, my, now);
             case 2 -> stats(g, off, mx, my);
-            default -> power(g, off, mx, my, now);
+            case 3 -> power(g, off, mx, my, now);
+            default -> arms(g, off, mx, my);
         }
         g.pose().popPose();
     }
@@ -127,7 +132,7 @@ public final class AldoriaScreen extends Screen {
     }
 
     private void tabs(GuiGraphics g, int mx, int my) {
-        int w = 78, x0 = (W - w * 4) / 2;
+        int w = 66, x0 = (W - w * TABS.length) / 2;
         indicator = approach(indicator, tab, 14);
         for (int i = 0; i < TABS.length; i++) {
             int x = x0 + i * w, index = i;
@@ -286,6 +291,31 @@ public final class AldoriaScreen extends Screen {
         button(g, "awaken", W / 2 - 80 + off, 195, 160, 18, label, can, mx, my, () -> send(ActionPacket.awaken()));
     }
 
+    private void arms(GuiGraphics g, int off, int mx, int my) {
+        PlayerProfile p = ClientProfile.DATA;
+        g.renderItem(new ItemStack(ModContent.VESPER.get()), 14 + off, 47);
+        g.drawString(font, ModContent.VESPER.get().getDescription(), 36 + off, 47, 0xFFB48CFF, true);
+        g.drawString(font, tr("lance.help"), 36 + off, 57, MUTED, false);
+        for (VesperLance.Mode mode : VesperLance.Mode.values()) {
+            int x = 12 + off, y = 70 + mode.ordinal() * 25;
+            boolean open = p.level() >= mode.level;
+            float h = hovering("mode" + mode.id, mx, my, x, y, 316, 23);
+            g.fill(x, y, x + 316, y + 23, mix(0x90100C1A, 0xC02C2146, h));
+            g.fill(x, y, x + 3, y + 23, open ? 0xFF000000 | mode.color : 0xFF55505F);
+            g.drawString(font, tr("lance." + mode.id), x + 9, y + 3, open ? 0xFF000000 | mode.color : MUTED, true);
+            right(g, open ? mode.cost + " / " + mode.cooldown / 20 + "s" : "Lv " + mode.level, x + 310, y + 3, MUTED);
+            g.drawString(font, tr("lance." + mode.id + ".desc"), x + 9, y + 13, TEXT, false);
+        }
+        arm(g, ModContent.BLADE.get(), "blade.help", 14 + off, 173);
+        arm(g, ModContent.HAMMER.get(), "hammer.help", 14 + off, 195);
+    }
+
+    private void arm(GuiGraphics g, Item item, String help, int x, int y) {
+        g.renderItem(new ItemStack(item), x, y);
+        g.drawString(font, item.getDescription(), x + 22, y, GOLD, true);
+        g.drawString(font, tr(help), x + 22, y + 10, MUTED, false);
+    }
+
     // ---------------- peças ----------------
 
     private void emblem(GuiGraphics g, int cx, int cy, int radius, Race r, long now) {
@@ -417,7 +447,7 @@ public final class AldoriaScreen extends Screen {
             onClose();
             return true;
         }
-        if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_4) {
+        if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_5) {
             showTab(key - GLFW.GLFW_KEY_1);
             return true;
         }

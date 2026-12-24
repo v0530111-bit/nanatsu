@@ -69,6 +69,20 @@ public final class PlayerProfile {
         return true;
     }
 
+    /** Cobra energia de armas. */
+    public boolean spendEnergy(double cost) {
+        if (race == null || energy < cost) return false;
+        energy -= cost;
+        return true;
+    }
+
+    public void refill() { energy = maxEnergy(); }
+
+    /** Multiplicador de dano das armas especiais. */
+    public double weaponScale() {
+        return (1 + 0.02 * stat(Stat.SPIRIT)) * (awakened ? 1.35 : 1);
+    }
+
     public boolean dodge(long now) {
         if (race == null || now < dodgeReadyAt || energy < DODGE_COST) return false;
         energy -= DODGE_COST;

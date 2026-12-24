@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  " A ",
+  " D ",
+  "N A"
+ ],
+ "key": {
+  "A": {
+   "item": "minecraft:amethyst_shard"
+  },
+  "D": {
+   "item": "minecraft:diamond_block"
+  },
+  "N": {
+   "item": "minecraft:netherite_ingot"
+  }
+ },
+ "result": {
+  "item": "aldoria:vesper",
+  "count": 1
+ }
+}

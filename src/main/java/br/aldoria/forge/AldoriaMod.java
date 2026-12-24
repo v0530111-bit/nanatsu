@@ -9,6 +9,7 @@ public final class AldoriaMod {
 
     public AldoriaMod() {
         br.aldoria.forge.net.Network.register();
+        br.aldoria.forge.registry.ModContent.register(FMLJavaModLoadingContext.get().getModEventBus());
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ProfileProvider::register);
     }
 }

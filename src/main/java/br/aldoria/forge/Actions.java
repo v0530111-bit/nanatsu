@@ -74,7 +74,7 @@ public final class Actions {
         return ok("aldoria.dodge.ok");
     }
 
-    static void sync(ServerPlayer player, PlayerProfile p) {
+    public static void sync(ServerPlayer player, PlayerProfile p) {
         long[] left = p.readyAtCopy();
         for (int i = 0; i < left.length; i++) left[i] = Math.max(0, left[i] - now(player));
         Network.send(player, new SyncPacket(ProfileProvider.save(p), left, p.awakened()));

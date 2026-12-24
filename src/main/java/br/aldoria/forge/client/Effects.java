@@ -103,6 +103,22 @@ public final class Effects {
                         ribbon(out, m, base, base.add(0, 0.6, 0), 0.06f, c, (1 - rise) * 0.8f);
                     }
                 }
+                case EffectPacket.ORBIT -> {
+                    for (int i = 0; i < 6; i++) {
+                        double angle = i * Math.PI / 3 + now / 220.0;
+                        Vec3 shard = at.add(Math.cos(angle) * e.size(), 1 + Math.sin(now / 300.0 + i) * 0.25,
+                                Math.sin(angle) * e.size());
+                        ribbon(out, m, shard.add(0, -0.45, 0), shard.add(0, 0.45, 0), 0.13f, c, 0.9f);
+                        ribbon(out, m, shard.add(0, -0.25, 0), shard.add(0, 0.25, 0), 0.05f, 0xFFFFFF, 1);
+                    }
+                    ring(out, m, at.add(0, 0.05, 0), e.size() + 0.1f, e.size() - 0.1f, 0.01f, c, 0.5f);
+                }
+                case EffectPacket.METEOR -> {
+                    Vec3 head = at.add(e.dir().scale(1 - t));
+                    Vec3 tail = head.add(e.dir().scale(0.25));
+                    ribbon(out, m, head, tail, e.size(), c, 0.8f);
+                    ribbon(out, m, head, head.add(e.dir().scale(0.06)), e.size() * 0.6f, 0xFFFFFF, 1);
+                }
                 default -> { }
             }
         }

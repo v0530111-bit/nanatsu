@@ -43,6 +43,9 @@ public final class CoreTest {
         for (Race r : Race.values())
             for (int i = 0; i < Power.SLOTS; i++) check(Power.of(r, i) != null, "poder " + r + " " + i);
 
+        p.refill();
+        check(p.spendEnergy(10) && !p.spendEnergy(1_000_000), "energia das armas");
+
         PlayerProfile copy = new PlayerProfile();
         copy.copyFrom(p);
         check(copy.race() == Race.GIANT && copy.combatPower() == p.combatPower(), "cópia na morte");
