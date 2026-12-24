@@ -172,7 +172,7 @@
   "aldoria.quest.finished": "You already helped me. Thank you!",
   "aldoria.quest.other": "Finish your current quest first.",
   "aldoria.quest.goal": "Defeat %s: %s",
-  "aldoria.quest.reward": "Reward: %s XP and %sx %s",
+  "aldoria.quest.reward": "Reward: %s XP and",
   "aldoria.quest.accepted": "New quest: %s",
   "aldoria.quest.done": "Quest completed: %s",
   "aldoria.quest.progress": "Quest: %s/%s",

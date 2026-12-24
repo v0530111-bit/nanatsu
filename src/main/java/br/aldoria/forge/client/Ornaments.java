@@ -39,10 +39,10 @@ final class Ornaments {
                 for (int s = -1; s <= 1; s += 2) {
                     for (int f = 0; f < 6; f++) {
                         double angle = 1.0 - f * 0.36 + flap;
-                        double length = 1.6 - f * 0.14;
+                        double length = 2.3 - f * 0.18;
                         Vec3 tip = shoulders.add(side.scale(s * Math.cos(angle) * length))
                                 .add(back.scale(0.25)).add(0, Math.sin(angle) * length, 0);
-                        Effects.ribbon(out, m, shoulders.add(side.scale(s * 0.12)), tip, 0.075f, f % 2 == 0 ? 0xFFFFFF : color,
+                        Effects.ribbon(out, m, shoulders.add(side.scale(s * 0.12)), tip, 0.11f, f % 2 == 0 ? 0xFFFFFF : color,
                                 0.75f);
                     }
                 }
@@ -79,8 +79,8 @@ final class Ornaments {
                               double[][] points, float flap, int color, float alpha) {
         Vec3[] v = new Vec3[3];
         for (int i = 0; i < 3; i++) {
-            v[i] = root.add(side.scale(s * points[i][0])).add(back.scale(points[i][0] * (0.3 + flap)))
-                    .add(0, points[i][1], 0);
+            v[i] = root.add(side.scale(s * points[i][0] * 1.4)).add(back.scale(points[i][0] * (0.3 + flap)))
+                    .add(0, points[i][1] * 1.35, 0);
         }
         Effects.quad(out, m, root, v[0], v[1], v[2], color, alpha);
         for (Vec3 tip : v) Effects.ribbon(out, m, root, tip, 0.025f, 0xFFFFFF, alpha * 0.6f);

@@ -9,7 +9,8 @@ import br.aldoria.forge.net.Network;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,7 @@ public final class DialogScreen extends Screen {
     private final Hero hero;
     private final Quest quest;
     private final long opened = Util.getMillis();
-    private Button action;
+    private Gilded action;
 
     private DialogScreen(Hero hero) {
         super(hero.getDisplayName());
@@ -46,10 +47,41 @@ public final class DialogScreen extends Screen {
 
     @Override
     protected void init() {
-        action = addRenderableWidget(Button.builder(Component.empty(), b -> choose())
-                .bounds(left() + 104, height - 30, 120, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("aldoria.quest.close"), b -> onClose())
-                .bounds(left() + 232, height - 30, 100, 20).build());
+        action = addRenderableWidget(new Gilded(left() + 104, height - 30, 120, Component.empty(), this::choose));
+        addRenderableWidget(new Gilded(left() + 232, height - 30, 100,
+                Component.translatable("aldoria.quest.close"), this::onClose));
+    }
+
+    private static final class Gilded extends AbstractButton {
+        private final Runnable press;
+        private float glow;
+
+        Gilded(int x, int y, int w, Component label, Runnable press) {
+            super(x, y, w, 20, label);
+            this.press = press;
+        }
+
+        @Override
+        public void onPress() {
+            press.run();
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            glow += ((isHoveredOrFocused() && active ? 1 : 0) - glow) * 0.2f;
+            int x = getX(), y = getY(), lift = (int) (glow * 40);
+            g.fillGradient(x, y, x + width, y + height, active ? 0xFF4A3770 + (lift << 16 | lift << 8 | lift) : 0xFF2A2633,
+                    active ? 0xFF2C2146 : 0xFF1F1C26);
+            g.renderOutline(x, y, width, height, active ? 0xFFE8C46A : 0xFF55505F);
+            if (glow > 0.05f) g.renderOutline(x - 2, y - 2, width + 4, height + 4, (int) (glow * 120) << 24 | 0xFFD98A);
+            g.drawCenteredString(Minecraft.getInstance().font, getMessage(), x + width / 2, y + 6,
+                    active ? 0xFFF2EBDD : 0xFF9C94AD);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 
     private void choose() {
@@ -75,8 +107,13 @@ public final class DialogScreen extends Screen {
         g.renderOutline(x, y, w, height - 4 - y, 0xFFE8C46A);
         g.fill(x + 3, y + 3, x + 95, height - 7, 0x80000000);
         g.renderOutline(x + 3, y + 3, 92, height - 10 - y, color);
+        Component name = hero.getCustomName();
+        hero.setCustomName(null);
+        hero.setCustomNameVisible(false);
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 49, height - 14, 54,
                 x + 49 - mouseX, height - 100 - mouseY, hero);
+        hero.setCustomName(name);
+        hero.setCustomNameVisible(true);
 
         g.drawString(font, title, x + 104, y + 8, color, true);
         g.fill(x + 104, y + 20, x + w - 8, y + 21, color);
@@ -102,15 +139,17 @@ public final class DialogScreen extends Screen {
             if (item != null) {
                 ItemStack reward = new ItemStack(item);
                 g.renderItem(reward, x + 104, y + 82);
-                g.drawString(font, Component.translatable("aldoria.quest.reward", quest.xp, quest.rewardCount,
-                        reward.getHoverName()), x + 124, y + 86, 0xFF9C94AD, false);
+                g.drawString(font, Component.translatable("aldoria.quest.reward", quest.xp), x + 124, y + 82,
+                        0xFF9C94AD, false);
+                g.drawString(font, Component.literal(quest.rewardCount + "x ").append(reward.getHoverName()),
+                        x + 124, y + 92, 0xFFF2EBDD, false);
             }
         }
         if (mine && !p.canTurnIn(quest)) {
             g.drawString(font, Component.translatable("aldoria.quest.wait", p.questProgress(), quest.goal),
-                    x + 104, y + 102, color, false);
+                    x + 104, y + 106, color, false);
         } else if (other && !done) {
-            g.drawString(font, Component.translatable("aldoria.quest.other"), x + 104, y + 102, 0xFFFF8A7A, false);
+            g.drawString(font, Component.translatable("aldoria.quest.other"), x + 104, y + 106, 0xFFFF8A7A, false);
         }
 
         action.visible = !done;

@@ -152,6 +152,21 @@ public final class AldoriaStructure extends Feature<NoneFeatureConfiguration> {
                 if (Math.floorMod(i, 2) == 0) set(level, o.offset(p[0], 5, p[1]), Blocks.STONE_BRICK_WALL);
             }
         }
+        for (int x = -4; x <= 4; x += 8) {       // estandartes ao lado do portão
+            for (int y = 1; y <= 4; y++) set(level, o.offset(x, y, -7), y == 3 ? Blocks.YELLOW_WOOL : Blocks.BLUE_WOOL);
+        }
+        for (int x = -2; x <= 2; x += 4) {       // postes de luz na entrada
+            set(level, o.offset(x, -1, -9), Blocks.STONE_BRICKS);
+            set(level, o.offset(x, 0, -9), Blocks.STONE_BRICK_WALL);
+            set(level, o.offset(x, 1, -9), Blocks.STONE_BRICK_WALL);
+            lantern(level, o.offset(x, 2, -9), false);
+        }
+        for (int i = 3; i <= 6; i++) {           // canteiros
+            for (int x : new int[] {-i, i}) {
+                set(level, o.offset(x, -1, -8), Blocks.MOSS_BLOCK);
+                set(level, o.offset(x, 0, -8), i % 2 == 0 ? Blocks.POPPY : Blocks.CORNFLOWER);
+            }
+        }
         for (int x = -6; x <= 6; x += 12) {
             for (int z = -6; z <= 6; z += 12) turret(level, o.offset(x, 0, z), 1, 8, Blocks.RED_NETHER_BRICKS, random);
         }

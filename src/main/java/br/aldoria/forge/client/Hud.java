@@ -19,13 +19,13 @@ final class Hud {
         float slide = Math.min(1, t * 5);
         int alpha = (int) (255 * Math.min(1, (1 - t) * 3));
         if (alpha < 8) return;
-        int y = height / 4, half = Math.round(110 * slide);
+        int y = height / 4, half = Math.round(72 * slide);
         g.fill(width / 2 - half, y - 6, width / 2 + half, y + 26, alpha * 2 / 3 << 24 | 0x000000);
         g.fill(width / 2 - half, y - 7, width / 2 + half, y - 6, alpha << 24 | color & 0xFFFFFF);
         g.fill(width / 2 - half, y + 26, width / 2 + half, y + 27, alpha << 24 | color & 0xFFFFFF);
         g.pose().pushPose();
-        g.pose().translate(width / 2f, y, 0);
-        g.pose().scale(2.5f, 2.5f, 1);
+        g.pose().translate(width / 2f, y + 2, 0);
+        g.pose().scale(2f, 2f, 1);
         g.drawCenteredString(font, Component.translatable("aldoria.hud.awaken_title"), 0, 0, alpha << 24 | color & 0xFFFFFF);
         g.pose().popPose();
     }

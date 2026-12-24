@@ -118,13 +118,13 @@ public final class PreviewHarness {
             clearMobs(p);
             for (HeroType type : HeroType.values()) {
                 int i = type.ordinal();
-                Hero h = Hero.spawn(p.serverLevel(), type, new BlockPos(6 - i * 2, 200, 6 + Math.abs(i - 3) / 2));
+                Hero h = Hero.spawn(p.serverLevel(), type, new BlockPos(6 - i * 2, 200, 3 + Math.abs(i - 3) / 2));
                 h.setNoAi(true);
                 h.setYRot(180);
                 h.yBodyRot = h.yHeadRot = 180;
                 if (type == HeroType.ISAURA) hero = h;
             }
-            p.teleportTo(p.serverLevel(), 0.5, 201, -2.5, 0, 8);
+            p.teleportTo(p.serverLevel(), 0.5, 200, -2.5, 0, 6);
         }));
         step(60, () -> {
             mc.gui.getChat().clearMessages(true);
@@ -226,9 +226,15 @@ public final class PreviewHarness {
         step(20, () -> {
             mc.gui.getChat().clearMessages(true);
             mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            server((s, p) -> p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
             send(ActionPacket.awaken());
         });
-        step(14, () -> shot(mc, "print3"));
+        step(30, () -> {
+            mc.getToasts().clear();
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+        });
+        step(4, () -> shot(mc, "print3"));
         step(5, () -> {
             check(data.awakened(), "despertar");
             send(ActionPacket.awaken());
@@ -255,15 +261,17 @@ public final class PreviewHarness {
                     || !p.serverLevel().getBlockState(new BlockPos(207, 150, 206)).isAir(), "castelo construido");
             check(p.serverLevel().getEntitiesOfClass(Hero.class,
                     new net.minecraft.world.phys.AABB(170, 135, 170, 235, 180, 235)).size() >= 4, "herois nas estruturas");
-            p.teleportTo(p.serverLevel(), 200.5, 171, 170.5, 0, 28);
+            p.teleportTo(p.serverLevel(), 200.5, 163, 179.5, 0, 24);
         }));
         step(120, () -> mc.options.hideGui = true);
-        step(10, () -> shot(mc, "print4"));
+        step(5, () -> mc.getToasts().clear());
+        step(5, () -> shot(mc, "print4"));
 
         step(5, () -> {
             mc.options.hideGui = false;
             AldoriaScreen screen = new AldoriaScreen();
             screen.showTab(5);
+            mc.getToasts().clear();
             mc.setScreen(screen);
         });
         step(60, () -> shot(mc, "print5"));

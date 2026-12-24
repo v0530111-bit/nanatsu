@@ -172,7 +172,7 @@
   "aldoria.quest.finished": "Você já me ajudou. Obrigado!",
   "aldoria.quest.other": "Termine sua missão atual primeiro.",
   "aldoria.quest.goal": "Derrote %s: %s",
-  "aldoria.quest.reward": "Recompensa: %s XP e %sx %s",
+  "aldoria.quest.reward": "Recompensa: %s XP e",
   "aldoria.quest.accepted": "Nova missão: %s",
   "aldoria.quest.done": "Missão concluída: %s",
   "aldoria.quest.progress": "Missão: %s/%s",
