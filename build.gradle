@@ -1,0 +1,28 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+group = 'br.aldoria'
+version = '0.1.0'
+base { archivesName = 'aldoria-1.20.1' }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client { workingDirectory project.file('run') }
+        server { workingDirectory project.file('run'); arg '--nogui' }
+        configureEach { mods { aldoria { source sourceSets.main } } }
+    }
+}
+repositories { mavenCentral() }
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.3.0' }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar.finalizedBy 'reobfJar'
+
+tasks.register('coreTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'br.aldoria.core.CoreTest'
+}
+check.dependsOn 'coreTest'

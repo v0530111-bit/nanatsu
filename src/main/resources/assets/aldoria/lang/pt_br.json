@@ -1,0 +1,13 @@
+{
+  "aldoria.race.chosen": "Raça escolhida: %s",
+  "aldoria.race.already": "Você já escolheu uma raça.",
+  "aldoria.race.none": "Escolha uma raça: /aldoria raca <nome>",
+  "aldoria.stat.ok": "%s agora é %s (pontos livres: %s)",
+  "aldoria.stat.fail": "Pontos insuficientes ou atributo no máximo.",
+  "aldoria.status": "Raça: %s | Nível %s (XP %s/%s) | Energia %s/%s | Poder de combate %s",
+  "aldoria.status.stats": "Força %s | Vitalidade %s | Agilidade %s | Espírito %s | Livres %s",
+  "aldoria.level_up": "Nível %s! Pontos livres: %s",
+  "aldoria.ability.ok": "Habilidade usada. Energia: %s",
+  "aldoria.ability.energy": "Energia insuficiente.",
+  "aldoria.ability.cooldown": "Aguarde %s s."
+}

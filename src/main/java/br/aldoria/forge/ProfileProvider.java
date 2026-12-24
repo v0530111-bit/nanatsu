@@ -1,0 +1,58 @@
+package br.aldoria.forge;
+
+import br.aldoria.core.PlayerProfile;
+import br.aldoria.core.Race;
+import br.aldoria.core.Stat;
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.util.LazyOptional;
+
+/** Anexa o PlayerProfile ao jogador e o salva em NBT. */
+public final class ProfileProvider implements ICapabilitySerializable<CompoundTag> {
+    public static final Capability<PlayerProfile> PROFILE =
+            CapabilityManager.get(new CapabilityToken<PlayerProfile>() {});
+
+    private final PlayerProfile profile = new PlayerProfile();
+    private final LazyOptional<PlayerProfile> optional = LazyOptional.of(() -> profile);
+
+    static void register(RegisterCapabilitiesEvent event) {
+        event.register(PlayerProfile.class);
+    }
+
+    void invalidate() {
+        optional.invalidate();
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+        return PROFILE.orEmpty(capability, optional);
+    }
+
+    @Override
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        if (profile.race() != null) tag.putString("race", profile.race().id);
+        tag.putInt("level", profile.level());
+        tag.putLong("xp", profile.xp());
+        tag.putInt("points", profile.freePoints());
+        tag.putDouble("energy", profile.energy());
+        tag.putLong("readyAt", profile.abilityReadyAt());
+        for (Stat stat : Stat.values()) tag.putInt(stat.id, profile.stat(stat));
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(CompoundTag tag) {
+        Map<Stat, Integer> stats = new EnumMap<>(Stat.class);
+        for (Stat stat : Stat.values()) stats.put(stat, tag.getInt(stat.id));
+        profile.restore(Race.byId(tag.getString("race")), tag.getInt("level"), tag.getLong("xp"),
+                tag.getInt("points"), stats, tag.getDouble("energy"), tag.getLong("readyAt"));
+    }
+}
