@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /** Construções do mundo, montadas bloco a bloco. */
 public final class AldoriaStructure extends Feature<NoneFeatureConfiguration> {
     public enum Kind {
-        TOWER("torre", 3), CASTLE("castelo", 7), SHRINE("santuario", 6), DUNGEON("masmorra", 5);
+        TOWER("torre", 3), CASTLE("castelo", 7), SHRINE("santuario", 6), DUNGEON("masmorra", 5), VILLAGE("vila", 13), SPIKES("espinhos_abismo", 2), GROVE("bosque_veu", 3);
 
         public final String id;
         public final int radius;
@@ -49,8 +49,122 @@ public final class AldoriaStructure extends Feature<NoneFeatureConfiguration> {
             case CASTLE -> castle(level, o, context.random());
             case SHRINE -> shrine(level, o, context.random());
             case DUNGEON -> dungeon(level, o, context.random());
+            case VILLAGE -> village(level, o, context.random());
+            case SPIKES -> spikes(level, o, context.random());
+            case GROVE -> grove(level, o, context.random());
         }
         return true;
+    }
+
+    private static void house(WorldGenLevel level, BlockPos o, Block roof, RandomSource random) {
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                set(level, o.offset(x, -1, z), Blocks.SPRUCE_PLANKS);
+                boolean edge = Math.abs(x) == 3 || Math.abs(z) == 3;
+                if (!edge) continue;
+                for (int y = 0; y < 4; y++) {
+                    boolean corner = Math.abs(x) == 3 && Math.abs(z) == 3;
+                    boolean door = z == -3 && x == 0 && y < 2;
+                    boolean window = y == 1 && !corner && (x == 0 || z == 0 || Math.abs(x) == 2 && z == -3);
+                    set(level, o.offset(x, y, z), door ? Blocks.AIR : corner ? Blocks.STRIPPED_SPRUCE_LOG
+                            : window ? Blocks.GLASS_PANE : y == 0 ? Blocks.COBBLESTONE : Blocks.WHITE_TERRACOTTA);
+                }
+            }
+        }
+        for (int layer = 0; layer < 5; layer++) {
+            for (int x = -4 + layer; x <= 4 - layer; x++) {
+                for (int z = -4 + layer; z <= 4 - layer; z++) set(level, o.offset(x, 4 + layer, z), roof);
+            }
+        }
+        lantern(level, o.offset(0, 3, 0), true);
+        set(level, o.offset(-2, 0, 2), Blocks.CRAFTING_TABLE);
+        set(level, o.offset(-1, 0, 2), Blocks.BOOKSHELF);
+        chest(level, o.offset(2, 0, 2), random, Items.BREAD, Items.APPLE, Items.EMERALD);
+    }
+
+    private static void village(WorldGenLevel level, BlockPos o, RandomSource random) {
+        base(level, o, 13, 11, Blocks.GRASS_BLOCK);
+        for (int i = -13; i <= 13; i++) {          // ruas em cruz
+            for (int j = -1; j <= 1; j++) {
+                set(level, o.offset(i, -1, j), Blocks.DIRT_PATH);
+                set(level, o.offset(j, -1, i), Blocks.DIRT_PATH);
+            }
+        }
+        Block[] roofs = {Blocks.RED_NETHER_BRICKS, Blocks.DARK_PRISMARINE, Blocks.DARK_OAK_PLANKS, Blocks.BRICKS};
+        int n = 0;
+        for (int x = -8; x <= 8; x += 16) {
+            for (int z = -8; z <= 8; z += 16) house(level, o.offset(x, 0, z), roofs[n++], random);
+        }
+        for (int x = -2; x <= 2; x++) {            // poço
+            for (int z = -2; z <= 2; z++) {
+                boolean rim = Math.abs(x) == 2 || Math.abs(z) == 2;
+                set(level, o.offset(x, -1, z), rim ? Blocks.STONE_BRICKS : Blocks.WATER);
+                if (rim) set(level, o.offset(x, 0, z), Blocks.STONE_BRICK_SLAB);
+                set(level, o.offset(x, 3, z), Blocks.SPRUCE_SLAB);
+            }
+        }
+        for (int x = -2; x <= 2; x += 4) {
+            for (int z = -2; z <= 2; z += 4) for (int y = 0; y < 3; y++) set(level, o.offset(x, y, z), Blocks.SPRUCE_FENCE);
+        }
+        for (int[] post : new int[][] {{-3, -7}, {3, 7}, {-7, 3}, {7, -3}}) {
+            for (int y = 0; y < 3; y++) set(level, o.offset(post[0], y, post[1]), Blocks.SPRUCE_FENCE);
+            lantern(level, o.offset(post[0], 3, post[1]), false);
+        }
+        for (int i = 3; i <= 11; i += 2) {
+            set(level, o.offset(i, 0, 2), i % 4 == 1 ? Blocks.POPPY : Blocks.DANDELION);
+            set(level, o.offset(-i, 0, -2), i % 4 == 1 ? Blocks.CORNFLOWER : Blocks.OXEYE_DAISY);
+        }
+        for (int i = 0; i < 4; i++) {
+            var villager = net.minecraft.world.entity.EntityType.VILLAGER.create(level.getLevel());
+            if (villager == null) continue;
+            villager.setPersistenceRequired();
+            villager.moveTo(o.getX() + (i % 2 == 0 ? 4.5 : -3.5), o.getY(), o.getZ() + (i < 2 ? 0.5 : -0.5), 0, 0);
+            level.addFreshEntity(villager);
+        }
+        hero(level, o.offset(0, 0, -5), random.nextBoolean() ? HeroType.TOBIAS : HeroType.LIRI);
+    }
+
+    /** Agulhas de rocha negra do Abismo. */
+    private static void spikes(WorldGenLevel level, BlockPos o, RandomSource random) {
+        int height = 4 + random.nextInt(10);
+        for (int y = -2; y < height; y++) {
+            int r = y < height / 3 ? 1 : 0;
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    if (Math.abs(x) + Math.abs(z) <= 1 || y < 1) {
+                        set(level, o.offset(x, y, z), random.nextInt(9) == 0 ? Blocks.CRYING_OBSIDIAN : Blocks.BLACKSTONE);
+                    }
+                }
+            }
+        }
+        set(level, o.offset(0, height, 0), random.nextBoolean() ? Blocks.SHROOMLIGHT : Blocks.CRYING_OBSIDIAN);
+        for (int i = 0; i < 5; i++) {
+            BlockPos fire = o.offset(random.nextInt(7) - 3, -1, random.nextInt(7) - 3);
+            if (!level.getBlockState(fire).isSolidRender(level, fire) || !level.isEmptyBlock(fire.above())) continue;
+            set(level, fire, Blocks.SOUL_SOIL);
+            set(level, fire.above(), Blocks.SOUL_FIRE);
+        }
+    }
+
+    /** Cogumelos luminosos gigantes e cristais do Véu. */
+    private static void grove(WorldGenLevel level, BlockPos o, RandomSource random) {
+        int height = 5 + random.nextInt(6);
+        Block cap = random.nextBoolean() ? Blocks.MAGENTA_STAINED_GLASS : Blocks.LIGHT_BLUE_STAINED_GLASS;
+        for (int y = 0; y < height; y++) set(level, o.above(y), Blocks.MUSHROOM_STEM);
+        for (int x = -3; x <= 3; x++) {
+            for (int z = -3; z <= 3; z++) {
+                int d = x * x + z * z;
+                if (d > 11) continue;
+                set(level, o.offset(x, height + (d <= 4 ? 1 : 0), z), cap);
+                if (d <= 1) set(level, o.offset(x, height, z), Blocks.SEA_LANTERN);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            BlockPos at = o.offset(random.nextInt(7) - 3, -1, random.nextInt(7) - 3);
+            if (!level.getBlockState(at).isSolidRender(level, at) || !level.isEmptyBlock(at.above())) continue;
+            set(level, at, Blocks.AMETHYST_BLOCK);
+            set(level, at.above(), Blocks.AMETHYST_CLUSTER);
+        }
     }
 
     /** Só constrói em terreno firme e quase plano. */

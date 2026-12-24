@@ -80,6 +80,10 @@ public final class ModContent {
             () -> new EclipseSeal(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> FRAGMENT = ITEMS.register("fragmento_eclipse",
             () -> new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> ABYSS_KEY = ITEMS.register("chave_abismo",
+            () -> new br.aldoria.forge.item.RealmKey("abismo", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> VEIL_KEY = ITEMS.register("chave_veu",
+            () -> new br.aldoria.forge.item.RealmKey("veu", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     private static final RegistryObject<Item> SHADE_EGG = ITEMS.register("ovo_sombra",
             () -> new ForgeSpawnEggItem(SHADE, 0x1B1426, 0x9B5CFF, new Item.Properties()));
     private static final RegistryObject<Item> ACOLYTE_EGG = ITEMS.register("ovo_acolito",

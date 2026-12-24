@@ -33,6 +33,8 @@ final class Powers {
     static void cast(ServerPlayer player, PlayerProfile profile, Power power) {
         double strength = profile.powerStrength(power.slot);
         sound(player, ModContent.SOUND_CAST.get(), 0.9f + 0.1f * power.slot);
+        br.aldoria.forge.combat.Combat.animate(player,
+                power.kind == Power.Kind.BURST ? "slam" : power.kind == Power.Kind.BEAM ? "cast" : "raise", 12);
         int color = COLORS[power.race.ordinal()];
         switch (power.kind) {
             case BUFF -> buff(player, power, profile.rank(power.slot), color);

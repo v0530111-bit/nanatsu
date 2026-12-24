@@ -11,7 +11,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 /** Pedido do cliente. O servidor valida tudo. */
 public record ActionPacket(Kind kind, int index, int amount) {
-    public enum Kind { CHOOSE_RACE, SPEND, POWER, EVOLVE, AWAKEN, DODGE, ACCEPT_QUEST, TURN_IN }
+    public enum Kind { CHOOSE_RACE, SPEND, POWER, EVOLVE, AWAKEN, DODGE, ACCEPT_QUEST, TURN_IN, CHOOSE_CLASS }
 
     public static ActionPacket race(Race race) { return new ActionPacket(Kind.CHOOSE_RACE, race.ordinal(), 0); }
     public static ActionPacket spend(Stat stat, int points) { return new ActionPacket(Kind.SPEND, stat.ordinal(), points); }
@@ -20,6 +20,9 @@ public record ActionPacket(Kind kind, int index, int amount) {
     public static ActionPacket awaken() { return new ActionPacket(Kind.AWAKEN, 0, 0); }
     public static ActionPacket accept(int heroEntity) { return new ActionPacket(Kind.ACCEPT_QUEST, heroEntity, 0); }
     public static ActionPacket turnIn(int heroEntity) { return new ActionPacket(Kind.TURN_IN, heroEntity, 0); }
+    public static ActionPacket playerClass(br.aldoria.core.PlayerClass c) {
+        return new ActionPacket(Kind.CHOOSE_CLASS, c.ordinal(), 0);
+    }
     public static ActionPacket dodge() { return new ActionPacket(Kind.DODGE, 0, 0); }
 
     void encode(FriendlyByteBuf buf) {
@@ -50,6 +53,8 @@ public record ActionPacket(Kind kind, int index, int amount) {
                 case EVOLVE -> Actions.evolve(player, index);
                 case AWAKEN -> Actions.awaken(player);
                 case DODGE -> Actions.dodge(player);
+                case CHOOSE_CLASS -> index >= 0 && index < br.aldoria.core.PlayerClass.values().length
+                        ? Actions.chooseClass(player, br.aldoria.core.PlayerClass.values()[index]) : null;
                 default -> null;
             };
             if (result != null) player.displayClientMessage(result.message(), true);

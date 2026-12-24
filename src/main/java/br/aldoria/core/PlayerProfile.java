@@ -67,6 +67,20 @@ public final class PlayerProfile {
 
     public java.util.Set<Quest> completedCopy() { return java.util.Set.copyOf(done); }
 
+    private PlayerClass playerClass;
+
+    public PlayerClass playerClass() { return playerClass; }
+
+    public boolean chooseClass(PlayerClass c) {
+        if (race == null || c == null || playerClass != null || level < PlayerClass.LEVEL) return false;
+        playerClass = c;
+        return true;
+    }
+
+    public void restoreClass(PlayerClass c) { playerClass = c; }
+
+    public int dodgeCost() { return playerClass == PlayerClass.WANDERER ? DODGE_COST / 2 : DODGE_COST; }
+
     public Race race() { return race; }
     public int level() { return level; }
     public long xp() { return xp; }
@@ -100,7 +114,8 @@ public final class PlayerProfile {
     public double powerStrength(int slot) {
         Power p = Power.of(race, slot);
         if (p == null) return 0;
-        return p.basePower * (1 + 0.25 * (ranks[slot] - 1)) * (1 + 0.02 * stat(Stat.SPIRIT)) * (awakened ? 1.35 : 1);
+        return p.basePower * (1 + 0.25 * (ranks[slot] - 1)) * (1 + 0.02 * stat(Stat.SPIRIT)) * (awakened ? 1.35 : 1)
+                * (playerClass == null ? 1 : playerClass.power);
     }
 
     /** @return false se não puder despertar agora */
@@ -121,16 +136,20 @@ public final class PlayerProfile {
         return true;
     }
 
+    /** Reaplica a energia salva depois que a classe foi restaurada. */
+    public void setSavedEnergy(double value) { energy = Math.max(0, Math.min(maxEnergy(), value)); }
+
     public void refill() { energy = maxEnergy(); }
 
     /** Multiplicador de dano das armas especiais. */
     public double weaponScale() {
-        return (1 + 0.02 * stat(Stat.SPIRIT)) * (awakened ? 1.35 : 1);
+        return (1 + 0.02 * stat(Stat.SPIRIT)) * (awakened ? 1.35 : 1)
+                * (playerClass == null ? 1 : playerClass.power);
     }
 
     public boolean dodge(long now) {
-        if (race == null || now < dodgeReadyAt || energy < DODGE_COST) return false;
-        energy -= DODGE_COST;
+        if (race == null || now < dodgeReadyAt || energy < dodgeCost()) return false;
+        energy -= dodgeCost();
         dodgeReadyAt = now + 20;
         return true;
     }
@@ -170,19 +189,23 @@ public final class PlayerProfile {
     }
 
     public double healthBonusMultiplier() {
-        return race == null ? 1 : race.healthMultiplier * (1 + 0.02 * stat(Stat.VITALITY));
+        return race == null ? 1 : race.healthMultiplier * (1 + 0.02 * stat(Stat.VITALITY))
+                * (playerClass == null ? 1 : playerClass.health);
     }
 
     public double damageBonusMultiplier() {
-        return race == null ? 1 : race.damageMultiplier * (1 + 0.02 * stat(Stat.STRENGTH)) * (awakened ? 1.35 : 1);
+        return race == null ? 1 : race.damageMultiplier * (1 + 0.02 * stat(Stat.STRENGTH)) * (awakened ? 1.35 : 1)
+                * (playerClass == null ? 1 : playerClass.damage);
     }
 
     public double speedBonusMultiplier() {
-        return race == null ? 1 : race.speedMultiplier * (1 + 0.003 * stat(Stat.AGILITY)) * (awakened ? 1.15 : 1);
+        return race == null ? 1 : race.speedMultiplier * (1 + 0.003 * stat(Stat.AGILITY)) * (awakened ? 1.15 : 1)
+                * (playerClass == null ? 1 : playerClass.speed);
     }
 
     public double maxEnergy() {
-        return race == null ? 0 : race.baseEnergy + 2 * (level - 1) + 4 * stat(Stat.SPIRIT);
+        return race == null ? 0 : race.baseEnergy + 2 * (level - 1) + 4 * stat(Stat.SPIRIT)
+                + (playerClass == null ? 0 : playerClass.energy);
     }
 
     /** Regenera energia; desperto, a energia é drenada até o despertar acabar. */
@@ -222,6 +245,7 @@ public final class PlayerProfile {
     public void restore(Race race, int level, long xp, int freePoints, Map<Stat, Integer> saved,
                         double energy, long[] savedReadyAt, int[] savedRanks) {
         this.race = race;
+        playerClass = null;
         this.level = Math.max(1, Math.min(MAX_LEVEL, level));
         this.xp = Math.max(0, xp);
         this.freePoints = Math.max(0, freePoints);
@@ -242,6 +266,8 @@ public final class PlayerProfile {
     public void copyFrom(PlayerProfile o) {
         restore(o.race, o.level, o.xp, o.freePoints, o.stats, o.energy, o.readyAt.clone(), o.ranks.clone());
         restoreQuests(o.quest, o.questProgress, o.done);
+        playerClass = o.playerClass;
+        energy = Math.min(maxEnergy(), o.energy);
         dodgeReadyAt = 0;
     }
 

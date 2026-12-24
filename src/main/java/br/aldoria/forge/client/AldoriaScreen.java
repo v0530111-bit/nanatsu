@@ -1,5 +1,6 @@
 package br.aldoria.forge.client;
 
+import br.aldoria.core.PlayerClass;
 import br.aldoria.core.PlayerProfile;
 import br.aldoria.core.Power;
 import br.aldoria.core.Quest;
@@ -181,8 +182,21 @@ public final class AldoriaScreen extends Screen {
         right(g, (int) p.energy() + " / " + (int) p.maxEnergy(), x + w, 120, MUTED);
         bar(g, x, 131, w, shownEnergy, 0xFF5AA9F0, now);
 
+        if (p.playerClass() != null) {
+            g.drawCenteredString(font, tr("class." + p.playerClass().id), 68 + off, 184, GOLD);
+        }
+        if (p.playerClass() == null && p.level() >= PlayerClass.LEVEL) {
+            Component hint = tr("class.pick");
+            for (PlayerClass c : PlayerClass.values()) {
+                int bx = x + c.ordinal() % 2 * 97, by = 147 + c.ordinal() / 2 * 22;
+                button(g, "class" + c.id, bx, by, 93, 18, tr("class." + c.id), true, mx, my,
+                        () -> send(ActionPacket.playerClass(c)));
+                if (mx >= bx && mx < bx + 93 && my >= by && my < by + 18) hint = tr("class." + c.id + ".desc");
+            }
+            g.drawCenteredString(font, hint, x + 95, 191, TEXT);
+        }
         int y = 148;
-        for (Stat stat : Stat.values()) {
+        for (Stat stat : p.playerClass() == null && p.level() >= PlayerClass.LEVEL ? new Stat[0] : Stat.values()) {
             g.drawString(font, tr("stat." + stat.id), x, y, MUTED, false);
             right(g, Integer.toString(p.stat(stat)), x + w, y, TEXT);
             y += 12;

@@ -194,5 +194,22 @@
   "aldoria.sound.cast": "Magia liberada",
   "aldoria.sound.awaken": "Despertar",
   "aldoria.sound.meteor": "Impacto estelar",
-  "aldoria.sound.quest": "Missão"
+  "aldoria.sound.quest": "Missão",
+  "aldoria.class.guerreiro": "Guerreiro",
+  "aldoria.class.mago": "Mago",
+  "aldoria.class.guardiao": "Guardião",
+  "aldoria.class.andarilho": "Andarilho",
+  "aldoria.class.guerreiro.desc": "+15% de dano",
+  "aldoria.class.mago.desc": "+40 energia, +20% poderes",
+  "aldoria.class.guardiao.desc": "+20% de vida",
+  "aldoria.class.andarilho.desc": "Veloz; esquiva barata",
+  "aldoria.class.pick": "Escolha sua classe",
+  "aldoria.class.chosen": "Classe escolhida: %s",
+  "aldoria.class.fail": "Classe: nível %s, uma única vez.",
+  "aldoria.travel.fail": "Este reino não está disponível neste mundo.",
+  "aldoria.key.help": "Use para viajar; use de novo para voltar.",
+  "item.aldoria.chave_abismo": "Chave do Abismo",
+  "item.aldoria.chave_veu": "Chave do Véu",
+  "biome.aldoria.abismo": "Abismo",
+  "biome.aldoria.veu": "Véu"
 }

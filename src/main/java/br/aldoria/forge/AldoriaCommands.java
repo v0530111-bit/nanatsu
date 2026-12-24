@@ -25,6 +25,17 @@ final class AldoriaCommands {
             root.then(Commands.literal("raca").then(Commands.literal(race.id)
                     .executes(ctx -> choose(ctx, race))));
         }
+        for (br.aldoria.core.PlayerClass c : br.aldoria.core.PlayerClass.values()) {
+            root.then(Commands.literal("classe").then(Commands.literal(c.id)
+                    .executes(ctx -> report(ctx, Actions.chooseClass(ctx.getSource().getPlayerOrException(), c)))));
+        }
+        for (String place : new String[] {"abismo", "veu", "mundo"}) {
+            root.then(Commands.literal("viajar").requires(s -> s.hasPermission(2))
+                    .then(Commands.literal(place).executes(ctx -> {
+                        Travel.to(ctx.getSource().getPlayerOrException(), place);
+                        return 1;
+                    })));
+        }
         for (Stat stat : Stat.values()) {
             root.then(Commands.literal("atributo").then(Commands.literal(stat.id)
                     .then(Commands.argument("pontos", IntegerArgumentType.integer(1, PlayerProfile.MAX_STAT))

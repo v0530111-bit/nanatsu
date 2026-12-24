@@ -75,6 +75,7 @@ public final class VesperLance extends SwordItem {
         profile = Combat.pay(player, mode.cost);
         if (profile == null) return InteractionResultHolder.fail(stack);
         cast(player, mode, (float) profile.weaponScale());
+        Combat.animate(player, mode == Mode.COMET ? "cast" : "raise", mode == Mode.COMET ? 10 : 24);
         player.getCooldowns().addCooldown(this, mode.cooldown);
         return InteractionResultHolder.consume(stack);
     }
@@ -147,5 +148,10 @@ public final class VesperLance extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("aldoria.lance.help").withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(br.aldoria.forge.client.Animations.ITEM_POSES);
     }
 }

@@ -194,5 +194,22 @@
   "aldoria.sound.cast": "Magic cast",
   "aldoria.sound.awaken": "Awakening",
   "aldoria.sound.meteor": "Star impact",
-  "aldoria.sound.quest": "Quest"
+  "aldoria.sound.quest": "Quest",
+  "aldoria.class.guerreiro": "Warrior",
+  "aldoria.class.mago": "Mage",
+  "aldoria.class.guardiao": "Guardian",
+  "aldoria.class.andarilho": "Wanderer",
+  "aldoria.class.guerreiro.desc": "+15% damage",
+  "aldoria.class.mago.desc": "+40 energy, +20% powers",
+  "aldoria.class.guardiao.desc": "+20% health",
+  "aldoria.class.andarilho.desc": "Fast; cheap dodge",
+  "aldoria.class.pick": "Choose your class",
+  "aldoria.class.chosen": "Class chosen: %s",
+  "aldoria.class.fail": "Class: level %s, only once.",
+  "aldoria.travel.fail": "This realm is not available in this world.",
+  "aldoria.key.help": "Use to travel; use again to return.",
+  "item.aldoria.chave_abismo": "Abyss Key",
+  "item.aldoria.chave_veu": "Veil Key",
+  "biome.aldoria.abismo": "Abyss",
+  "biome.aldoria.veu": "Veil"
 }

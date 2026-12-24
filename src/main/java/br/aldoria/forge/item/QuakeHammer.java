@@ -58,11 +58,17 @@ public final class QuakeHammer extends SwordItem {
         }
         Combat.effect(player, EffectPacket.RING, 0xE0A050, player.position().add(0, 0.15, 0), Vec3.ZERO, radius, 14);
         Combat.sound(player, SoundEvents.GENERIC_EXPLODE, 0.7f);
+        Combat.animate(player, "slam", 14);
         player.getCooldowns().addCooldown(this, 60);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("aldoria.hammer.help").withStyle(ChatFormatting.GRAY));
+    }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(br.aldoria.forge.client.Animations.ITEM_POSES);
     }
 }

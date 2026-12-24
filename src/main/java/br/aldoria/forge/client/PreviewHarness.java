@@ -275,6 +275,90 @@ public final class PreviewHarness {
             mc.setScreen(screen);
         });
         step(60, () -> shot(mc, "print5"));
+        // classe pelo menu
+        step(10, () -> {
+            AldoriaScreen screen = new AldoriaScreen();
+            mc.setScreen(screen);
+        });
+        step(40, () -> shot(mc, "print6"));
+        step(5, () -> send(ActionPacket.playerClass(br.aldoria.core.PlayerClass.MAGE)));
+        step(20, () -> {
+            check(data.playerClass() == br.aldoria.core.PlayerClass.MAGE, "escolher classe");
+            mc.setScreen(null);
+        });
+
+        // vila
+        step(10, () -> server((s, p) -> p.teleportTo(p.serverLevel(), 400.5, 180, 400.5, 0, 40)));
+        step(80, () -> server((s, p) -> {
+            floor(p.serverLevel(), 400, 149, 400, 24, Blocks.GRASS_BLOCK);
+            build(s, p, "vila", 400, 400);
+        }));
+        step(20, () -> server((s, p) -> {
+            check(p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new net.minecraft.world.phys.AABB(380, 140, 380, 420, 170, 420)).size() >= 4, "vila com aldeoes");
+            p.teleportTo(p.serverLevel(), 400.5, 171, 372.5, 0, 34);
+        }));
+        step(120, () -> {
+            mc.gui.getChat().clearMessages(true);
+            mc.getToasts().clear();
+            mc.options.hideGui = true;
+        });
+        step(10, () -> shot(mc, "print7"));
+
+        // Abismo e Véu, usando as chaves
+        for (String realm : new String[] {"abismo", "veu"}) {
+            step(10, () -> {
+                mc.options.hideGui = false;
+                server((s, p) -> {
+                    p.setGameMode(GameType.SURVIVAL);
+                    p.setInvulnerable(true);
+                    p.getCooldowns().removeCooldown(ModContent.ABYSS_KEY.get());
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(
+                            realm.equals("abismo") ? ModContent.ABYSS_KEY.get() : ModContent.VEIL_KEY.get()));
+                });
+            });
+            step(20, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+            step(60, () -> server((s, p) -> {
+                check(p.serverLevel().dimension() == br.aldoria.forge.Travel.key(realm), "viajar para " + realm);
+                p.setGameMode(GameType.SPECTATOR);
+                p.teleportTo(p.serverLevel(), p.getX(), p.getY() + 16, p.getZ(), 30, 22);
+            }));
+            step(220, () -> {
+                mc.getToasts().clear();
+                mc.gui.getChat().clearMessages(true);
+                mc.options.hideGui = true;
+            });
+            step(10, () -> shot(mc, realm.equals("abismo") ? "print8" : "print9"));
+        }
+
+        // animação de combate em terceira pessoa
+        step(10, () -> {
+            mc.options.hideGui = false;
+            server((s, p) -> {
+                p.setGameMode(GameType.SURVIVAL);
+                br.aldoria.forge.Travel.to(p, "mundo");
+            });
+        });
+        step(60, () -> server((s, p) -> {
+            floor(p.serverLevel(), 0, 199, 0, 14, Blocks.STONE_BRICKS);
+            p.serverLevel().setDayTime(6000);
+            p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 5);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.VESPER.get()));
+            p.getMainHandItem().getOrCreateTag().putInt("mode", VesperLance.Mode.ORBIT.ordinal());
+            p.getCooldowns().removeCooldown(ModContent.VESPER.get());
+            profile(p).refill();
+        }));
+        step(40, () -> {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+        });
+        step(11, () -> {
+            check(Animations.playing(mc.player.getId()), "animacao de combate");
+            mc.getToasts().clear();
+            mc.gui.getChat().clearMessages(true);
+            shot(mc, "print10");
+        });
+
         step(20, () -> {
             LOG.info("ALDORIA_TEST DONE falhas={}", failures);
             mc.stop();

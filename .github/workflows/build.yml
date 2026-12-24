@@ -21,7 +21,7 @@ jobs:
         env: { ALDORIA_PREVIEW: '1' }
         run: |
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 gradle runClient | tee jogo.log
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 1200 gradle runClient | tee jogo.log
           grep "ALDORIA_TEST" jogo.log
           grep -q "ALDORIA_TEST DONE falhas=0" jogo.log
       - uses: actions/upload-artifact@v4

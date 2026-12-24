@@ -1,0 +1,38 @@
+{
+ "has_precipitation": false,
+ "temperature": 0.8,
+ "downfall": 0.4,
+ "effects": {
+  "sky_color": 8023280,
+  "fog_color": 12166911,
+  "water_color": 3530960,
+  "water_fog_color": 805458,
+  "grass_color": 4573608,
+  "foliage_color": 9071856,
+  "particle": {
+   "options": {
+    "type": "minecraft:end_rod"
+   },
+   "probability": 0.0015
+  }
+ },
+ "spawners": {
+  "monster": []
+ },
+ "spawn_costs": {},
+ "carvers": {},
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "aldoria:bosque_veu"
+  ]
+ ]
+}

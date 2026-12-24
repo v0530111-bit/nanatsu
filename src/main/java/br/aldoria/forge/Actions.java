@@ -22,6 +22,14 @@ public final class Actions {
         return ok("aldoria.race.chosen", Component.translatable("aldoria.race." + race.id));
     }
 
+    public static Result chooseClass(ServerPlayer player, br.aldoria.core.PlayerClass chosen) {
+        PlayerProfile p = profile(player);
+        if (!p.chooseClass(chosen)) return fail("aldoria.class.fail", br.aldoria.core.PlayerClass.LEVEL);
+        RaceEffects.applyAttributes(player, p);
+        sync(player, p);
+        return ok("aldoria.class.chosen", Component.translatable("aldoria.class." + chosen.id));
+    }
+
     public static Result spend(ServerPlayer player, Stat stat, int points) {
         PlayerProfile p = profile(player);
         if (!p.spend(stat, points)) return fail("aldoria.stat.fail");

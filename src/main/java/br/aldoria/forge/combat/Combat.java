@@ -43,6 +43,12 @@ public final class Combat {
         Network.around(source, new EffectPacket(shape, color, at, dir, size, ticks, follow, ""));
     }
 
+    /** Animação de combate: "cast", "raise" ou "slam". */
+    public static void animate(Entity source, String type, int ticks) {
+        Network.around(source, new EffectPacket(EffectPacket.ANIM, 0, Vec3.ZERO, Vec3.ZERO, 0, ticks,
+                source.getId(), type));
+    }
+
     public static void sound(Entity source, SoundEvent sound, float pitch) {
         source.level().playSound(null, source.blockPosition(), sound, SoundSource.PLAYERS, 0.8f, pitch);
     }

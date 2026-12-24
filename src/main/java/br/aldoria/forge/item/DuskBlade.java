@@ -39,4 +39,9 @@ public final class DuskBlade extends SwordItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("aldoria.blade.help").withStyle(ChatFormatting.GRAY));
     }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(br.aldoria.forge.client.Animations.ITEM_POSES);
+    }
 }

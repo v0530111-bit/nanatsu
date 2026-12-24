@@ -9,6 +9,11 @@ RPG original para Minecraft 1.20.1 + Forge. Veja `docs/ARQUITETURA.md`.
 ## Instalar
 Instale o Forge 47.3.0 ou mais novo para 1.20.1 e copie o `.jar` para a pasta `mods`.
 
+## Novidades 0.5.0
+- Classes no nível 5 (aba Herói): Guerreiro, Mago, Guardião e Andarilho.
+- Vilas no mundo. Chave do Abismo e Chave do Véu levam a dois reinos próprios.
+- Animações de combate com as armas.
+
 ## Novidades 0.4.0
 - Sete heróis com missões (fale com eles no castelo, na torre, no santuário e na masmorra) e diário no menu.
 - Estruturas geradas em chunks novos: torre, castelo, santuário e masmorra.

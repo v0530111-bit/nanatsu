@@ -28,6 +28,10 @@ public final class Effects {
     private static final List<Active> ACTIVE = new ArrayList<>();
 
     public static void add(EffectPacket packet) {
+        if (packet.shape() == EffectPacket.ANIM) {
+            Animations.start(packet.follow(), packet.text(), packet.ticks());
+            return;
+        }
         if (packet.shape() == EffectPacket.AURA) {
             ACTIVE.removeIf(a -> a.e.shape() == EffectPacket.AURA && a.e.follow() == packet.follow());
         }
@@ -36,6 +40,7 @@ public final class Effects {
 
     static void clear() {
         ACTIVE.clear();
+        Animations.clear();
     }
 
     static int count() {

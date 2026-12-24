@@ -62,7 +62,13 @@ public final class CoreTest {
         after.copyFrom(p);
         check(after.completed(Quest.FORGE), "missões sobrevivem à morte");
         for (HeroType h : HeroType.values()) check(Quest.of(h) != null, "missão de " + h);
+        check(p.chooseClass(PlayerClass.MAGE) && !p.chooseClass(PlayerClass.WARRIOR), "classe definitiva");
+        p.refill();
+        PlayerProfile mage = new PlayerProfile();
+        mage.copyFrom(p);
+        check(mage.playerClass() == PlayerClass.MAGE && mage.energy() == p.energy(), "classe e energia na morte");
         p.reset();
+        check(p.playerClass() == null, "reinício limpa classe");
         check(p.completedCount() == 0, "reinício limpa missões");
         check(p.race() == null && p.level() == 1, "reinício");
         System.out.println("OK: " + checks + " verificacoes");
