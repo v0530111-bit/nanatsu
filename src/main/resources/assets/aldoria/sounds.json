@@ -1,0 +1,26 @@
+{
+ "cast": {
+  "subtitle": "aldoria.sound.cast",
+  "sounds": [
+   "aldoria:cast"
+  ]
+ },
+ "awaken": {
+  "subtitle": "aldoria.sound.awaken",
+  "sounds": [
+   "aldoria:awaken"
+  ]
+ },
+ "meteor": {
+  "subtitle": "aldoria.sound.meteor",
+  "sounds": [
+   "aldoria:meteor"
+  ]
+ },
+ "quest": {
+  "subtitle": "aldoria.sound.quest",
+  "sounds": [
+   "aldoria:quest"
+  ]
+ }
+}

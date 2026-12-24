@@ -1,6 +1,10 @@
 package br.aldoria.forge;
 
 import br.aldoria.core.PlayerProfile;
+import br.aldoria.core.Quest;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
 import java.util.EnumMap;
@@ -54,6 +58,9 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
         tag.putDouble("energy", profile.energy());
         tag.putLongArray("cooldowns", profile.readyAtCopy());
         tag.putIntArray("ranks", profile.ranksCopy());
+        if (profile.quest() != null) tag.putString("quest", profile.quest().id());
+        tag.putInt("questProgress", profile.questProgress());
+        tag.putString("done", profile.completedCopy().stream().map(Quest::id).collect(Collectors.joining(",")));
         for (Stat stat : Stat.values()) tag.putInt(stat.id, profile.stat(stat));
         return tag;
     }
@@ -63,5 +70,7 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
         for (Stat stat : Stat.values()) stats.put(stat, tag.getInt(stat.id));
         profile.restore(Race.byId(tag.getString("race")), tag.getInt("level"), tag.getLong("xp"),
                 tag.getInt("points"), stats, tag.getDouble("energy"), tag.getLongArray("cooldowns"), tag.getIntArray("ranks"));
+        profile.restoreQuests(Quest.byId(tag.getString("quest")), tag.getInt("questProgress"),
+                Arrays.stream(tag.getString("done").split(",")).map(Quest::byId).filter(Objects::nonNull).toList());
     }
 }

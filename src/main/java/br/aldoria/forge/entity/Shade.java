@@ -1,5 +1,8 @@
 package br.aldoria.forge.entity;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -17,6 +20,31 @@ import net.minecraft.world.level.Level;
 
 /** Inimigo rápido que salta sobre o alvo. */
 public class Shade extends Monster {
+    private static final EntityDataAccessor<Boolean> CASTING =
+            SynchedEntityData.defineId(Shade.class, EntityDataSerializers.BOOLEAN);
+    private int castTicks;
+
+    public boolean casting() {
+        return entityData.get(CASTING);
+    }
+
+    public void cast(int ticks) {
+        castTicks = ticks;
+        entityData.set(CASTING, true);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(CASTING, false);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && castTicks > 0 && --castTicks == 0) entityData.set(CASTING, false);
+    }
+
     public Shade(EntityType<? extends Shade> type, Level level) {
         super(type, level);
         xpReward = 10;

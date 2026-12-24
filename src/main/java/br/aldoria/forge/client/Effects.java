@@ -13,6 +13,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
@@ -27,6 +28,9 @@ public final class Effects {
     private static final List<Active> ACTIVE = new ArrayList<>();
 
     public static void add(EffectPacket packet) {
+        if (packet.shape() == EffectPacket.AURA) {
+            ACTIVE.removeIf(a -> a.e.shape() == EffectPacket.AURA && a.e.follow() == packet.follow());
+        }
         if (ACTIVE.size() < 200) ACTIVE.add(new Active(packet, Util.getMillis()));
     }
 
@@ -59,9 +63,11 @@ public final class Effects {
             float t = (now - a.start) / (e.ticks() * 50f);
             Vec3 at = e.at();
             boolean own = false;
+            Entity followed = null;
             if (e.follow() >= 0) {
                 Entity entity = mc.level.getEntity(e.follow());
                 if (entity == null) continue;
+                followed = entity;
                 at = entity.getPosition(event.getPartialTick());
                 own = entity == mc.player && mc.options.getCameraType().isFirstPerson();
             }
@@ -96,6 +102,9 @@ public final class Effects {
                 case EffectPacket.AURA -> {
                     ring(out, m, at.add(0, 0.05, 0), e.size() * 0.8f, e.size() * 0.55f, 0.01f, c, 0.6f);
                     if (own) break;   // não cobre a visão em primeira pessoa
+                    if (followed instanceof Player player) {
+                        Ornaments.draw(out, m, at, player.yBodyRot, c, now);
+                    }
                     for (int i = 0; i < 12; i++) {
                         double angle = i * Math.PI / 6 + now / 500.0;
                         float rise = ((now / 700f + i * 0.37f) % 1);
@@ -141,19 +150,19 @@ public final class Effects {
         pose.popPose();
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f m, double x, double y, double z, int c, float a) {
+    static void vertex(VertexConsumer out, Matrix4f m, double x, double y, double z, int c, float a) {
         out.vertex(m, (float) x, (float) y, (float) z)
                 .color(c >> 16 & 255, c >> 8 & 255, c & 255, (int) (255 * Math.max(0, Math.min(1, a))))
                 .endVertex();
     }
 
-    private static void quad(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, float alpha) {
+    static void quad(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, float alpha) {
         Vec3[] q = {a, b, c, d};
         for (Vec3 v : q) vertex(out, m, v.x, v.y, v.z, color, alpha);
         for (int i = 3; i >= 0; i--) vertex(out, m, q[i].x, q[i].y, q[i].z, color, alpha);   // verso
     }
 
-    private static void ring(VertexConsumer out, Matrix4f m, Vec3 at, float outer, float inner, float y,
+    static void ring(VertexConsumer out, Matrix4f m, Vec3 at, float outer, float inner, float y,
                              int color, float alpha) {
         for (int i = 0; i < 48; i++) {
             double a = i * Math.PI / 24, b = (i + 1) * Math.PI / 24;
@@ -165,7 +174,7 @@ public final class Effects {
     }
 
     /** Losango em dois planos cruzados. */
-    private static void crystal(VertexConsumer out, Matrix4f m, Vec3 at, double width, double height,
+    static void crystal(VertexConsumer out, Matrix4f m, Vec3 at, double width, double height,
                                 int color, float alpha) {
         Vec3 top = at.add(0, height, 0), bottom = at.add(0, -height, 0);
         quad(out, m, top, at.add(width, 0, 0), bottom, at.add(-width, 0, 0), color, alpha);
@@ -173,14 +182,14 @@ public final class Effects {
     }
 
     /** Cauda que afina até um ponto. */
-    private static void spike(VertexConsumer out, Matrix4f m, Vec3 head, Vec3 tip, float width,
+    static void spike(VertexConsumer out, Matrix4f m, Vec3 head, Vec3 tip, float width,
                               int color, float alpha) {
         quad(out, m, head.add(width, 0, 0), tip, tip, head.add(-width, 0, 0), color, alpha);
         quad(out, m, head.add(0, 0, width), tip, tip, head.add(0, 0, -width), color, alpha);
     }
 
     /** Duas fitas cruzadas entre dois pontos. */
-    private static void ribbon(VertexConsumer out, Matrix4f m, Vec3 from, Vec3 to, float width,
+    static void ribbon(VertexConsumer out, Matrix4f m, Vec3 from, Vec3 to, float width,
                                int color, float alpha) {
         Vec3 dir = to.subtract(from).normalize();
         Vec3 side = dir.cross(Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();

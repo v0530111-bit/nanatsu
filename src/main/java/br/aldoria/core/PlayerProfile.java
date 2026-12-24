@@ -22,6 +22,51 @@ public final class PlayerProfile {
     public static final int AWAKEN_LEVEL = 10, AWAKEN_MIN_ENERGY = 30, DODGE_COST = 10;
     private static final double AWAKEN_DRAIN = 5;
 
+    private Quest quest;             // missão ativa
+    private int questProgress;
+    private final java.util.Set<Quest> done = java.util.EnumSet.noneOf(Quest.class);
+
+    public Quest quest() { return quest; }
+    public int questProgress() { return questProgress; }
+    public boolean completed(Quest q) { return done.contains(q); }
+    public int completedCount() { return done.size(); }
+
+    public boolean accept(Quest q) {
+        if (race == null || q == null || quest != null || done.contains(q)) return false;
+        quest = q;
+        questProgress = 0;
+        return true;
+    }
+
+    /** @return true se contou para a missão ativa */
+    public boolean recordKill(String target) {
+        if (quest == null || questProgress >= quest.goal || !quest.target.equals(target)) return false;
+        questProgress++;
+        return true;
+    }
+
+    public boolean canTurnIn(Quest q) {
+        return q != null && q == quest && questProgress >= q.goal;
+    }
+
+    /** Conclui a missão; o XP é entregue por quem chama. */
+    public boolean turnIn(Quest q) {
+        if (!canTurnIn(q)) return false;
+        done.add(q);
+        quest = null;
+        questProgress = 0;
+        return true;
+    }
+
+    public void restoreQuests(Quest active, int progress, java.util.Collection<Quest> completed) {
+        done.clear();
+        done.addAll(completed);
+        quest = active != null && !done.contains(active) ? active : null;
+        questProgress = quest == null ? 0 : Math.max(0, Math.min(quest.goal, progress));
+    }
+
+    public java.util.Set<Quest> completedCopy() { return java.util.Set.copyOf(done); }
+
     public Race race() { return race; }
     public int level() { return level; }
     public long xp() { return xp; }
@@ -188,6 +233,7 @@ public final class PlayerProfile {
             ranks[i] = i < savedRanks.length ? Math.max(1, Math.min(Power.MAX_RANK, savedRanks[i])) : 1;
         }
         this.energy = Math.max(0, Math.min(maxEnergy(), energy));
+        restoreQuests(null, 0, java.util.List.of());
     }
 
     /** Usado só pelo cliente para espelhar o servidor. */
@@ -195,6 +241,7 @@ public final class PlayerProfile {
 
     public void copyFrom(PlayerProfile o) {
         restore(o.race, o.level, o.xp, o.freePoints, o.stats, o.energy, o.readyAt.clone(), o.ranks.clone());
+        restoreQuests(o.quest, o.questProgress, o.done);
         dodgeReadyAt = 0;
     }
 

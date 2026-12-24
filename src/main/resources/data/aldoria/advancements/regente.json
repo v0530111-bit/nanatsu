@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "item": "aldoria:selo_eclipse"
+  },
+  "title": {
+   "translate": "aldoria.adv.regente"
+  },
+  "description": {
+   "translate": "aldoria.adv.regente.desc"
+  },
+  "frame": "challenge"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "aldoria:despertar"
+}

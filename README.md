@@ -9,6 +9,12 @@ RPG original para Minecraft 1.20.1 + Forge. Veja `docs/ARQUITETURA.md`.
 ## Instalar
 Instale o Forge 47.3.0 ou mais novo para 1.20.1 e copie o `.jar` para a pasta `mods`.
 
+## Novidades 0.4.0
+- Sete heróis com missões (fale com eles no castelo, na torre, no santuário e na masmorra) e diário no menu.
+- Estruturas geradas em chunks novos: torre, castelo, santuário e masmorra.
+- Cada raça desperta com um visual próprio; sons originais; conquistas.
+- Operadores: `/aldoria heroi <nome>` e `/place feature aldoria:castelo` (torre, santuario, masmorra).
+
 ## Controles
 M menu | Z, X, V poderes | G despertar (nível 10) | R esquiva
 

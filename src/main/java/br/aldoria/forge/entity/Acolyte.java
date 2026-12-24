@@ -33,6 +33,7 @@ public class Acolyte extends Shade {
         }
         charge++;
         if (charge == 45) {
+            cast(18);
             aim = target.position().add(0, target.getBbHeight() / 2, 0);
             Combat.effect(this, EffectPacket.RING, 0xFF6A4A, target.position().add(0, 0.1, 0), Vec3.ZERO, 1.2f, 15);
         } else if (charge >= 60) {

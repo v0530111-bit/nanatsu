@@ -1,6 +1,9 @@
 package br.aldoria.forge.client;
 
+import br.aldoria.core.HeroType;
 import br.aldoria.forge.AldoriaMod;
+import br.aldoria.forge.entity.Hero;
+import net.minecraft.util.Mth;
 import br.aldoria.forge.entity.LanceProjectile;
 import br.aldoria.forge.entity.Shade;
 import br.aldoria.forge.registry.ModContent;
@@ -31,6 +34,7 @@ public final class Renderers {
         event.registerEntityRenderer(ModContent.ACOLYTE.get(), c -> new Humanoid<>(c, "acolito", 1f));
         event.registerEntityRenderer(ModContent.REGENT.get(), c -> new Humanoid<>(c, "regente", 1.65f));
         event.registerEntityRenderer(ModContent.LANCE.get(), Lance::new);
+        event.registerEntityRenderer(ModContent.HERO.get(), Heroes::new);
     }
 
     private static final class Humanoid<T extends Shade> extends HumanoidMobRenderer<T, HumanoidModel<T>> {
@@ -38,7 +42,17 @@ public final class Renderers {
         private final float size;
 
         Humanoid(EntityRendererProvider.Context context, String name, float size) {
-            super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE)), 0.5f * size);
+            super(context, new HumanoidModel<T>(context.bakeLayer(ModelLayers.ZOMBIE)) {
+                @Override
+                public void setupAnim(T mob, float swing, float amount, float age, float yaw, float pitch) {
+                    super.setupAnim(mob, swing, amount, age, yaw, pitch);
+                    if (!mob.casting()) return;
+                    float shake = Mth.sin(age * 0.7f) * 0.12f;
+                    rightArm.xRot = leftArm.xRot = -2.7f + shake;
+                    rightArm.zRot = 0.35f;
+                    leftArm.zRot = -0.35f;
+                }
+            }, 0.5f * size);
             this.texture = new ResourceLocation(AldoriaMod.MODID, "textures/entity/" + name + ".png");
             this.size = size;
         }
@@ -51,6 +65,30 @@ public final class Renderers {
         @Override
         public ResourceLocation getTextureLocation(T entity) {
             return texture;
+        }
+    }
+
+    private static final class Heroes extends HumanoidMobRenderer<Hero, HumanoidModel<Hero>> {
+        Heroes(EntityRendererProvider.Context context) {
+            super(context, new HumanoidModel<Hero>(context.bakeLayer(ModelLayers.ZOMBIE)) {
+                @Override
+                public void setupAnim(Hero hero, float swing, float amount, float age, float yaw, float pitch) {
+                    super.setupAnim(hero, swing, amount, age, yaw, pitch);
+                    rightArm.zRot += 0.06f + Mth.sin(age * 0.08f) * 0.04f;   // respiração
+                    leftArm.zRot -= 0.06f + Mth.sin(age * 0.08f) * 0.04f;
+                }
+            }, 0.5f);
+        }
+
+        @Override
+        protected void scale(Hero hero, PoseStack pose, float partialTick) {
+            float s = hero.heroType() == HeroType.BORUN ? 1.4f : hero.heroType() == HeroType.LIRI ? 0.75f : 1f;
+            pose.scale(s, s, s);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Hero hero) {
+            return new ResourceLocation(AldoriaMod.MODID, "textures/entity/" + hero.heroType().id + ".png");
         }
     }
 

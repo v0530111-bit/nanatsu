@@ -2,6 +2,11 @@ package br.aldoria.forge.registry;
 
 import br.aldoria.forge.AldoriaMod;
 import br.aldoria.forge.entity.Acolyte;
+import br.aldoria.forge.entity.Hero;
+import br.aldoria.forge.world.AldoriaStructure;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import br.aldoria.forge.entity.LanceProjectile;
 import br.aldoria.forge.entity.Regent;
 import br.aldoria.forge.entity.Shade;
@@ -30,6 +35,30 @@ public final class ModContent {
     private static final DeferredRegister<CreativeModeTab> TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AldoriaMod.MODID);
 
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AldoriaMod.MODID);
+    private static final DeferredRegister<Feature<?>> FEATURES =
+            DeferredRegister.create(ForgeRegistries.FEATURES, AldoriaMod.MODID);
+
+    public static final RegistryObject<SoundEvent> SOUND_CAST = sound("cast");
+    public static final RegistryObject<SoundEvent> SOUND_AWAKEN = sound("awaken");
+    public static final RegistryObject<SoundEvent> SOUND_METEOR = sound("meteor");
+    public static final RegistryObject<SoundEvent> SOUND_QUEST = sound("quest");
+
+    static {
+        for (AldoriaStructure.Kind kind : AldoriaStructure.Kind.values()) {
+            FEATURES.register(kind.id, () -> new AldoriaStructure(kind));
+        }
+    }
+
+    private static RegistryObject<SoundEvent> sound(String id) {
+        return SOUNDS.register(id,
+                () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(AldoriaMod.MODID, id)));
+    }
+
+    public static final RegistryObject<EntityType<Hero>> HERO = ENTITIES.register("heroi",
+            () -> EntityType.Builder.of(Hero::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10)
+                    .build("heroi"));
     public static final RegistryObject<EntityType<Shade>> SHADE = ENTITIES.register("sombra",
             () -> EntityType.Builder.of(Shade::new, MobCategory.MONSTER).sized(0.6f, 1.95f).build("sombra"));
     public static final RegistryObject<EntityType<Acolyte>> ACOLYTE = ENTITIES.register("acolito",
@@ -68,5 +97,7 @@ public final class ModContent {
         ITEMS.register(bus);
         ENTITIES.register(bus);
         TABS.register(bus);
+        SOUNDS.register(bus);
+        FEATURES.register(bus);
     }
 }

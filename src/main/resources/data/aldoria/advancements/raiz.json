@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "item": "aldoria:fragmento_eclipse"
+  },
+  "title": {
+   "translate": "aldoria.adv.raiz"
+  },
+  "description": {
+   "translate": "aldoria.adv.raiz.desc"
+  },
+  "frame": "task",
+  "background": "minecraft:textures/block/polished_blackstone_bricks.png"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:tick"
+  }
+ }
+}

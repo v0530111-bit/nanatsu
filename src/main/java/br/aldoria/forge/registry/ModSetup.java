@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ModSetup {
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
+        event.put(ModContent.HERO.get(), br.aldoria.forge.entity.Hero.attributes().build());
         event.put(ModContent.SHADE.get(), Shade.attributes().build());
         event.put(ModContent.ACOLYTE.get(), Acolyte.attributes().build());
         event.put(ModContent.REGENT.get(), Regent.attributes().build());

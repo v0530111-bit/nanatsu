@@ -1,6 +1,8 @@
 package br.aldoria.forge;
 
+import br.aldoria.core.HeroType;
 import br.aldoria.core.PlayerProfile;
+import br.aldoria.forge.entity.Hero;
 import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
@@ -36,6 +38,15 @@ final class AldoriaCommands {
         }
         root.then(Commands.literal("despertar")
                 .executes(ctx -> report(ctx, Actions.awaken(ctx.getSource().getPlayerOrException()))));
+
+        for (HeroType hero : HeroType.values()) {
+            root.then(Commands.literal("heroi").requires(s -> s.hasPermission(2))
+                    .then(Commands.literal(hero.id).executes(ctx -> {
+                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                        Hero.spawn(player.serverLevel(), hero, player.blockPosition().relative(player.getDirection(), 3));
+                        return 1;
+                    })));
+        }
 
         // Somente operadores: para testes
         root.then(Commands.literal("xp").requires(s -> s.hasPermission(2))

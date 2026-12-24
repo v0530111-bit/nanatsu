@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:blaze_powder"
+  },
+  "title": {
+   "translate": "aldoria.adv.despertar"
+  },
+  "description": {
+   "translate": "aldoria.adv.despertar.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "aldoria:raiz"
+}

@@ -113,8 +113,8 @@ public final class VesperLance extends SwordItem {
                             e.setSecondsOnFire(3);
                         }
                         Combat.effect(player, EffectPacket.DOME, mode.color, hit, Vec3.ZERO, 2.2f, 8);
-                        player.level().playSound(null, hit.x, hit.y, hit.z, SoundEvents.GENERIC_EXPLODE,
-                                net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1.5f);
+                        player.level().playSound(null, hit.x, hit.y, hit.z, br.aldoria.forge.registry.ModContent.SOUND_METEOR.get(),
+                                net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1);
                     });
                 }
             }

@@ -1,0 +1,20 @@
+{
+ "display": {
+  "icon": {
+   "item": "minecraft:writable_book"
+  },
+  "title": {
+   "translate": "aldoria.adv.primeira_missao"
+  },
+  "description": {
+   "translate": "aldoria.adv.primeira_missao.desc"
+  },
+  "frame": "task"
+ },
+ "criteria": {
+  "done": {
+   "trigger": "minecraft:impossible"
+  }
+ },
+ "parent": "aldoria:raiz"
+}

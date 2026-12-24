@@ -54,7 +54,16 @@ public final class CoreTest {
         check(p.level() == PlayerProfile.MAX_LEVEL && p.xp() == 0, "nível máximo");
         check(p.addXp(10) == 0, "sem XP após o máximo");
         for (Race r : Race.values()) check(Race.byId(r.id) == r, "id de raça " + r);
+        check(p.accept(Quest.FORGE) && !p.accept(Quest.BELLS), "uma missão por vez");
+        check(!p.recordKill("spider") && !p.turnIn(Quest.FORGE), "missão incompleta");
+        for (int i = 0; i < 5; i++) check(p.recordKill("zombie"), "conta alvo");
+        check(!p.recordKill("zombie") && p.turnIn(Quest.FORGE) && !p.accept(Quest.FORGE), "entrega única");
+        PlayerProfile after = new PlayerProfile();
+        after.copyFrom(p);
+        check(after.completed(Quest.FORGE), "missões sobrevivem à morte");
+        for (HeroType h : HeroType.values()) check(Quest.of(h) != null, "missão de " + h);
         p.reset();
+        check(p.completedCount() == 0, "reinício limpa missões");
         check(p.race() == null && p.level() == 1, "reinício");
         System.out.println("OK: " + checks + " verificacoes");
     }

@@ -2,6 +2,7 @@ package br.aldoria.forge.client;
 
 import br.aldoria.core.PlayerProfile;
 import br.aldoria.core.Power;
+import br.aldoria.core.Quest;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
 import br.aldoria.forge.item.VesperLance;
@@ -30,7 +31,7 @@ import org.lwjgl.glfw.GLFW;
 public final class AldoriaScreen extends Screen {
     private static final int W = 340, H = 220;
     private static final int GOLD = 0xFFE8C46A, TEXT = 0xFFF2EBDD, MUTED = 0xFF9C94AD, DARK = 0xFF17131F;
-    private static final String[] TABS = {"hero", "race", "stats", "power", "arms"};
+    private static final String[] TABS = {"hero", "race", "stats", "power", "arms", "quests"};
     private static final int[] RACE_COLORS = {0xFFE3A857, 0xFFB5459E, 0xFF7FD4F5, 0xFF7EDB85, 0xFFC97B4A, 0xFFE0475B};
 
     private record Button(int x, int y, int w, int h, Runnable action) {}
@@ -103,7 +104,8 @@ public final class AldoriaScreen extends Screen {
             case 1 -> race(g, off, mx, my, now);
             case 2 -> stats(g, off, mx, my);
             case 3 -> power(g, off, mx, my, now);
-            default -> arms(g, off, mx, my);
+            case 4 -> arms(g, off, mx, my);
+            default -> journal(g, off, mx, my);
         }
         g.pose().popPose();
     }
@@ -132,7 +134,7 @@ public final class AldoriaScreen extends Screen {
     }
 
     private void tabs(GuiGraphics g, int mx, int my) {
-        int w = 66, x0 = (W - w * TABS.length) / 2;
+        int w = 54, x0 = (W - w * TABS.length) / 2;
         indicator = approach(indicator, tab, 14);
         for (int i = 0; i < TABS.length; i++) {
             int x = x0 + i * w, index = i;
@@ -316,6 +318,25 @@ public final class AldoriaScreen extends Screen {
         g.drawString(font, tr(help), x + 22, y + 10, MUTED, false);
     }
 
+    private void journal(GuiGraphics g, int off, int mx, int my) {
+        PlayerProfile p = ClientProfile.DATA;
+        g.drawCenteredString(font, tr("quest.count", p.completedCount(), Quest.values().length), W / 2 + off, 47, GOLD);
+        for (Quest q : Quest.values()) {
+            int x = 12 + off, y = 59 + q.ordinal() * 22;
+            boolean done = p.completed(q), active = p.quest() == q;
+            int c = 0xFF000000 | q.giver.color;
+            float h = hovering("quest" + q.id(), mx, my, x, y, 316, 20);
+            g.fill(x, y, x + 316, y + 20, mix(active ? 0xC03A2F52 : 0x90100C1A, 0xC02C2146, h));
+            g.fill(x, y, x + 3, y + 20, c);
+            g.drawString(font, tr("quest." + q.id() + ".title"), x + 9, y + 2, done ? MUTED : c, true);
+            g.drawString(font, tr("hero." + q.giver.id), x + 9, y + 11, MUTED, false);
+            Component state = done ? Component.literal("\u2714")
+                    : active ? Component.literal(p.questProgress() + "/" + q.goal)
+                    : tr("quest.goal", tr("target." + q.target), q.goal);
+            right(g, state.getString(), x + 310, y + 6, done ? 0xFF8BD45A : active ? GOLD : MUTED);
+        }
+    }
+
     // ---------------- peças ----------------
 
     private void emblem(GuiGraphics g, int cx, int cy, int radius, Race r, long now) {
@@ -447,7 +468,7 @@ public final class AldoriaScreen extends Screen {
             onClose();
             return true;
         }
-        if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_5) {
+        if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_6) {
             showTab(key - GLFW.GLFW_KEY_1);
             return true;
         }

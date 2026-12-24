@@ -60,7 +60,10 @@ public final class Actions {
         PlayerProfile p = profile(player);
         if (!p.toggleAwakening()) return fail("aldoria.awaken.fail", PlayerProfile.AWAKEN_LEVEL);
         RaceEffects.applyAttributes(player, p);
-        if (p.awakened()) Powers.awakenBurst(player, p);
+        if (p.awakened()) {
+            Powers.awakenBurst(player, p);
+            Quests.award(player, "despertar");
+        }
         sync(player, p);
         return ok(p.awakened() ? "aldoria.awaken.on" : "aldoria.awaken.off");
     }

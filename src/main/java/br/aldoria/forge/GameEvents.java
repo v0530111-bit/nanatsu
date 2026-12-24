@@ -91,6 +91,8 @@ public final class GameEvents {
             double xp = event.getEntity().getMaxHealth();
             if (profile.race() == Race.HUMAN) xp *= 1.2;
             grantXp(player, profile, Math.round(xp));
+            Quests.kill(player, profile, event.getEntity());
+            if (event.getEntity() instanceof br.aldoria.forge.entity.Regent) Quests.award(player, "regente");
         });
     }
 

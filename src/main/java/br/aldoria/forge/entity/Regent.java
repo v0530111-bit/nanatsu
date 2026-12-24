@@ -84,6 +84,7 @@ public class Regent extends Shade {
     private void enter(int next) {
         phase = next;
         timer = 0;
+        cast(30);
         var speed = getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.setBaseValue(next == 2 ? 0.29 : 0.34);
         Combat.effect(this, EffectPacket.RING, color(), position().add(0, 0.2, 0), Vec3.ZERO, 10, 24);
@@ -93,6 +94,7 @@ public class Regent extends Shade {
     }
 
     private void slam() {
+        cast(26);
         Combat.effect(this, EffectPacket.RING, color(), position().add(0, 0.1, 0), Vec3.ZERO, 7, 20);
         Scheduler.later(20, () -> {
             if (!isAlive()) return;
@@ -118,6 +120,7 @@ public class Regent extends Shade {
     }
 
     private void darkRain() {
+        cast(30);
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24))) {
             Vec3 spot = p.position();
             Combat.effect(this, EffectPacket.RING, color(), spot.add(0, 0.1, 0), Vec3.ZERO, 3, 24);

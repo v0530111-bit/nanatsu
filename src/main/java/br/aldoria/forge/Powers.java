@@ -5,6 +5,7 @@ import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.forge.net.EffectPacket;
 import br.aldoria.forge.net.Network;
+import br.aldoria.forge.registry.ModContent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,7 @@ final class Powers {
 
     static void cast(ServerPlayer player, PlayerProfile profile, Power power) {
         double strength = profile.powerStrength(power.slot);
+        sound(player, ModContent.SOUND_CAST.get(), 0.9f + 0.1f * power.slot);
         int color = COLORS[power.race.ordinal()];
         switch (power.kind) {
             case BUFF -> buff(player, power, profile.rank(power.slot), color);
@@ -158,7 +160,7 @@ final class Powers {
         effect(player, EffectPacket.RING, color, player.position().add(0, 0.15, 0), Vec3.ZERO, 7, 18);
         effect(player, EffectPacket.PILLAR, color, player.position(), Vec3.ZERO, 2, 30);
         aura(player, profile.race());
-        sound(player, SoundEvents.RAVAGER_ROAR, 1.2f);
+        sound(player, ModContent.SOUND_AWAKEN.get(), 1);
     }
 
     static void aura(ServerPlayer player, Race race) {
