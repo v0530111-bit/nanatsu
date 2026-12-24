@@ -108,7 +108,7 @@ public final class PreviewHarness {
                 if (zombie != null) zombie.discard();
                 p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 12);
                 p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.VESPER.get()));
-                p.serverLevel().setDayTime(13000);
+                p.serverLevel().setDayTime(12300);
                 spawnTargets(p);
             });
             case 370 -> lance(VesperLance.Mode.COMET);
@@ -124,7 +124,7 @@ public final class PreviewHarness {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                 use(mc);
             }
-            case 498 -> shot(mc, "print1");
+            case 500 -> shot(mc, "print1");
             case 540 -> {
                 checkTargets("lanca: orbita e meteoros");
                 server((s, p) -> spawnTargets(p));
@@ -140,6 +140,7 @@ public final class PreviewHarness {
                             MobSpawnType.COMMAND);
                 });
             }
+            case 610 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
             case 640 -> server((s, p) -> regent.setHealth(regent.getMaxHealth() * 0.5f));
             case 680 -> {
                 server((s, p) -> check(regent.phase() == 2, "chefe: fase 2"));
@@ -147,6 +148,12 @@ public final class PreviewHarness {
                 lance(VesperLance.Mode.ORBIT);
             }
             case 690 -> use(mc);
+            case 715 -> server((s, p) -> {
+                p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, -6);
+                regent.teleportTo(1.5, 200, 7);
+                regent.setYRot(180);
+                regent.yBodyRot = 180;
+            });
             case 725 -> {
                 server((s, p) -> check(regent.phase() == 3, "chefe: fase 3"));
                 shot(mc, "print2");
@@ -159,7 +166,6 @@ public final class PreviewHarness {
                 server((s, p) -> check(!p.serverLevel().getEntitiesOfClass(ItemEntity.class,
                         p.getBoundingBox().inflate(30),
                         e -> e.getItem().is(ModContent.FRAGMENT.get())).isEmpty(), "chefe: recompensa"));
-                mc.options.setCameraType(CameraType.FIRST_PERSON);
                 screen = new AldoriaScreen();
                 screen.showTab(4);
                 mc.setScreen(screen);

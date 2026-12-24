@@ -13,7 +13,7 @@ final class Hud {
     static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         PlayerProfile p = ClientProfile.DATA;
-        if (mc.options.hideGui || mc.options.renderDebug || mc.player == null || p.race() == null) return;
+        if (mc.options.hideGui || mc.screen instanceof AldoriaScreen || mc.options.renderDebug || mc.player == null || p.race() == null) return;
         Font font = mc.font;
         int color = AldoriaScreen.color(p.race());
 

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: aldoria-jar, path: build/libs/*.jar }
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
-      - run: mkdir -p run && printf 'lang:pt_br\nonboardAccessibility:false\nguiScale:2\npauseOnLostFocus:false\nrenderDistance:4\nsoundCategory_master:0.0\n' > run/options.txt
+      - run: mkdir -p run && printf 'lang:pt_br\nonboardAccessibility:false\ntutorialStep:none\nguiScale:2\npauseOnLostFocus:false\nrenderDistance:4\nsoundCategory_master:0.0\n' > run/options.txt
       - name: Teste dentro do jogo
         env: { ALDORIA_PREVIEW: '1' }
         run: |

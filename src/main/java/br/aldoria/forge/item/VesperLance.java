@@ -105,7 +105,7 @@ public final class VesperLance extends SwordItem {
                     double a = i * 2.4, r = i == 0 ? 0 : 1 + i * 0.5;
                     Vec3 hit = target.add(Math.cos(a) * r, 0, Math.sin(a) * r);
                     Scheduler.later(2 + i * 5, () -> Combat.effect(player, EffectPacket.METEOR, mode.color, hit,
-                            new Vec3(3, 10, 2), 0.45f, 8));
+                            new Vec3(3, 10, 2), 0.9f, 10));
                     Scheduler.later(10 + i * 5, () -> {
                         for (LivingEntity e : Combat.enemies(player,
                                 new net.minecraft.world.phys.AABB(hit, hit).inflate(2.2))) {
