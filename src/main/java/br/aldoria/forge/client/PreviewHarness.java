@@ -53,7 +53,7 @@ public final class PreviewHarness {
     private static final boolean ENABLED = System.getenv("ALDORIA_PREVIEW") != null;
     private static final Logger LOG = LogUtils.getLogger();
 
-    private record Step(int wait, Runnable action) {}
+    private record Step(int delay, Runnable action) {}
     private static final List<Step> STEPS = new ArrayList<>();
     private static final List<Mob> TARGETS = new ArrayList<>();
     private static boolean creating;
@@ -75,13 +75,13 @@ public final class PreviewHarness {
             return;
         }
         if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null || next >= STEPS.size()) return;
-        if (++waited < STEPS.get(next).wait) return;
+        if (++waited < STEPS.get(next).delay()) return;
         waited = 0;
         STEPS.get(next++).action.run();
     }
 
-    private static void step(int wait, Runnable action) {
-        STEPS.add(new Step(wait, action));
+    private static void step(int delay, Runnable action) {
+        STEPS.add(new Step(delay, action));
     }
 
     private static void script(Minecraft mc) {
