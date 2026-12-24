@@ -10,11 +10,14 @@ import net.minecraftforge.network.NetworkEvent;
 
 /** Pedido do cliente. O servidor valida tudo. */
 public record ActionPacket(Kind kind, int index, int amount) {
-    public enum Kind { CHOOSE_RACE, SPEND, ABILITY }
+    public enum Kind { CHOOSE_RACE, SPEND, POWER, EVOLVE, AWAKEN, DODGE }
 
     public static ActionPacket race(Race race) { return new ActionPacket(Kind.CHOOSE_RACE, race.ordinal(), 0); }
     public static ActionPacket spend(Stat stat, int points) { return new ActionPacket(Kind.SPEND, stat.ordinal(), points); }
-    public static ActionPacket ability() { return new ActionPacket(Kind.ABILITY, 0, 0); }
+    public static ActionPacket power(int slot) { return new ActionPacket(Kind.POWER, slot, 0); }
+    public static ActionPacket evolve(int slot) { return new ActionPacket(Kind.EVOLVE, slot, 0); }
+    public static ActionPacket awaken() { return new ActionPacket(Kind.AWAKEN, 0, 0); }
+    public static ActionPacket dodge() { return new ActionPacket(Kind.DODGE, 0, 0); }
 
     void encode(FriendlyByteBuf buf) {
         buf.writeEnum(kind);
@@ -36,7 +39,10 @@ public record ActionPacket(Kind kind, int index, int amount) {
                         ? Actions.choose(player, Race.values()[index]) : null;
                 case SPEND -> index >= 0 && index < Stat.values().length
                         ? Actions.spend(player, Stat.values()[index], amount) : null;
-                case ABILITY -> Actions.ability(player);
+                case POWER -> Actions.power(player, index);
+                case EVOLVE -> Actions.evolve(player, index);
+                case AWAKEN -> Actions.awaken(player);
+                case DODGE -> Actions.dodge(player);
             };
             if (result != null) player.displayClientMessage(result.message(), true);
         });

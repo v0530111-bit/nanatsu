@@ -45,12 +45,12 @@ Chefes: os Regentes do Eclipse, com 3 fases cada.
 | 2-3 | Ambiente e estrutura | compila no GitHub Actions |
 | 4 | Raças (passivas e 1 habilidade ativa) | compila; falta testar em jogo; transformações pendentes |
 | 5 | Atributos, níveis, XP, poder de combate | compila; falta testar em jogo |
-| 6 | Sistema de poderes e evolução | pendente |
-| 7 | Combate: combos, bloqueio, esquiva, contra-ataque, carregados | pendente |
+| 6 | Sistema de poderes e evolução | 18 poderes, evolução e despertar |
+| 7 | Combate | esquiva e números de dano; combos, bloqueio, contra-ataque e carregados pendentes |
 | 8 | Heróis e NPCs (IA, classes, equipamentos) | pendente |
 | 9 | Inimigos e chefes | pendente |
 | 10 | Mundo, estruturas, missões, conquistas | pendente |
-| 11 | Interface (HUD e telas) | pendente |
+| 11 | Interface (HUD e telas) | menu e HUD |
 | 12 | Modelos, texturas, animações, VFX, sons | pendente |
 | 13 | Testes em jogo e otimização | pendente |
 | 14 | Compilação final | pendente |

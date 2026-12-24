@@ -10,7 +10,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(AldoriaMod.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -19,13 +19,19 @@ public final class Network {
                 ActionPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, SyncPacket.class, SyncPacket::encode, SyncPacket::decode,
                 SyncPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2, EffectPacket.class, EffectPacket::encode, EffectPacket::decode,
+                EffectPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static void toServer(ActionPacket packet) {
         CHANNEL.sendToServer(packet);
     }
 
-    public static void send(ServerPlayer player, SyncPacket packet) {
+    public static void broadcast(ServerPlayer source, EffectPacket packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> source), packet);
+    }
+
+    public static void send(ServerPlayer player, Object packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
     }
 }

@@ -2,7 +2,14 @@ package br.aldoria.forge;
 
 import br.aldoria.core.PlayerProfile;
 import br.aldoria.core.Race;
+import br.aldoria.forge.net.EffectPacket;
+import br.aldoria.forge.net.Network;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -66,7 +73,10 @@ public final class GameEvents {
                 || player.tickCount % 20 != 0 || !player.isAlive()) return;
         player.getCapability(ProfileProvider.PROFILE).ifPresent(profile -> {
             if (profile.race() == null) return;
+            boolean was = profile.awakened();
             profile.regenerate(1);
+            if (profile.awakened()) Powers.aura(player, profile.race());
+            else if (was) RaceEffects.applyAttributes(player, profile);
             RaceEffects.passive(player, profile.race());
             Actions.sync(player, profile);
         });
@@ -102,6 +112,29 @@ public final class GameEvents {
                 if (profile.race() == Race.FAIRY) event.setCanceled(true);
             });
         }
+    }
+
+    @SubscribeEvent
+    public static void attacked(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        Long until = Powers.INVULNERABLE_UNTIL.get(player.getUUID());
+        if (until != null && player.level().getGameTime() < until) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void damageNumbers(LivingDamageEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || event.getEntity() == player
+                || event.getAmount() <= 0) return;
+        LivingEntity target = event.getEntity();
+        Network.send(player, new EffectPacket(EffectPacket.TEXT, 0xFFD45A,
+                target.position().add(0, target.getBbHeight() + 0.3, 0), Vec3.ZERO, 1, 18, -1,
+                Integer.toString(Math.round(event.getAmount()))));
+    }
+
+    @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Powers.INVULNERABLE_UNTIL.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

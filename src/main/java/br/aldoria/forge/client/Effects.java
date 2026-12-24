@@ -1,0 +1,160 @@
+package br.aldoria.forge.client;
+
+import br.aldoria.forge.AldoriaMod;
+import br.aldoria.forge.net.EffectPacket;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
+
+/** Efeitos próprios, desenhados como geometria luminosa no mundo. */
+@Mod.EventBusSubscriber(modid = AldoriaMod.MODID, value = Dist.CLIENT)
+public final class Effects {
+    private record Active(EffectPacket e, long start) {}
+    private static final List<Active> ACTIVE = new ArrayList<>();
+
+    public static void add(EffectPacket packet) {
+        if (ACTIVE.size() < 200) ACTIVE.add(new Active(packet, Util.getMillis()));
+    }
+
+    static void clear() {
+        ACTIVE.clear();
+    }
+
+    static int count() {
+        return ACTIVE.size();
+    }
+
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || ACTIVE.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        long now = Util.getMillis();
+        ACTIVE.removeIf(a -> now - a.start >= a.e.ticks() * 50L);
+        Camera camera = event.getCamera();
+        Vec3 eye = camera.getPosition();
+        PoseStack pose = event.getPoseStack();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+
+        pose.pushPose();
+        pose.translate(-eye.x, -eye.y, -eye.z);
+        Matrix4f m = pose.last().pose();
+        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
+        for (Active a : ACTIVE) {
+            EffectPacket e = a.e;
+            float t = (now - a.start) / (e.ticks() * 50f);
+            Vec3 at = e.at();
+            boolean own = false;
+            if (e.follow() >= 0) {
+                Entity entity = mc.level.getEntity(e.follow());
+                if (entity == null) continue;
+                at = entity.getPosition(event.getPartialTick());
+                own = entity == mc.player && mc.options.getCameraType().isFirstPerson();
+            }
+            int c = e.color();
+            switch (e.shape()) {
+                case EffectPacket.RING -> {
+                    float r = e.size() * (1 - (1 - t) * (1 - t));
+                    ring(out, m, at, r, r * 0.75f, 0.02f, c, 1 - t);
+                    ring(out, m, at, r * 0.6f, r * 0.5f, 0.02f, 0xFFFFFF, (1 - t) * 0.6f);
+                }
+                case EffectPacket.DOME -> {
+                    float r = e.size() * (0.3f + 0.7f * t);
+                    for (int i = 0; i < 5; i++) {
+                        double lat = i / 5.0 * Math.PI / 2;
+                        float rr = (float) (r * Math.cos(lat));
+                        ring(out, m, at.add(0, r * Math.sin(lat), 0), rr, rr * 0.93f, 0.01f, c, (1 - t) * 0.8f);
+                    }
+                }
+                case EffectPacket.BEAM -> {
+                    float width = e.size() * (float) Math.sin(Math.PI * Math.min(1, t * 1.2f + 0.1f));
+                    Vec3 end = at.add(e.dir());
+                    ribbon(out, m, at, end, width, c, 1 - t);
+                    ribbon(out, m, at, end, width * 0.35f, 0xFFFFFF, 1 - t);
+                }
+                case EffectPacket.PILLAR -> {
+                    for (int i = 0; i < 8; i++) {
+                        double angle = i * Math.PI / 4 + t * 4;
+                        Vec3 base = at.add(Math.cos(angle) * e.size(), 0, Math.sin(angle) * e.size());
+                        ribbon(out, m, base, base.add(0, 1 + 3 * t, 0), 0.09f, c, 1 - t);
+                    }
+                }
+                case EffectPacket.AURA -> {
+                    ring(out, m, at.add(0, 0.05, 0), e.size() * 0.8f, e.size() * 0.55f, 0.01f, c, 0.6f);
+                    if (own) break;   // não cobre a visão em primeira pessoa
+                    for (int i = 0; i < 12; i++) {
+                        double angle = i * Math.PI / 6 + now / 500.0;
+                        float rise = ((now / 700f + i * 0.37f) % 1);
+                        Vec3 base = at.add(Math.cos(angle) * 0.6, rise * 1.6, Math.sin(angle) * 0.6);
+                        ribbon(out, m, base, base.add(0, 0.6, 0), 0.06f, c, (1 - rise) * 0.8f);
+                    }
+                }
+                default -> { }
+            }
+        }
+        buffers.endBatch(RenderType.lightning());
+
+        for (Active a : ACTIVE) {
+            if (a.e.shape() != EffectPacket.TEXT) continue;
+            float t = (now - a.start) / (a.e.ticks() * 50f);
+            Vec3 at = a.e.at().add(0, t * 0.8, 0);
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            pose.mulPose(camera.rotation());
+            pose.scale(-0.035f, -0.035f, 0.035f);
+            Font font = mc.font;
+            font.drawInBatch(a.e.text(), -font.width(a.e.text()) / 2f, 0, 0xFF000000 | a.e.color(), true,
+                    pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+            pose.popPose();
+        }
+        buffers.endBatch();
+        pose.popPose();
+    }
+
+    private static void vertex(VertexConsumer out, Matrix4f m, double x, double y, double z, int c, float a) {
+        out.vertex(m, (float) x, (float) y, (float) z)
+                .color(c >> 16 & 255, c >> 8 & 255, c & 255, (int) (255 * Math.max(0, Math.min(1, a))))
+                .endVertex();
+    }
+
+    private static void quad(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color, float alpha) {
+        Vec3[] q = {a, b, c, d};
+        for (Vec3 v : q) vertex(out, m, v.x, v.y, v.z, color, alpha);
+        for (int i = 3; i >= 0; i--) vertex(out, m, q[i].x, q[i].y, q[i].z, color, alpha);   // verso
+    }
+
+    private static void ring(VertexConsumer out, Matrix4f m, Vec3 at, float outer, float inner, float y,
+                             int color, float alpha) {
+        for (int i = 0; i < 48; i++) {
+            double a = i * Math.PI / 24, b = (i + 1) * Math.PI / 24;
+            quad(out, m, at.add(Math.cos(a) * outer, y, Math.sin(a) * outer),
+                    at.add(Math.cos(b) * outer, y, Math.sin(b) * outer),
+                    at.add(Math.cos(b) * inner, y, Math.sin(b) * inner),
+                    at.add(Math.cos(a) * inner, y, Math.sin(a) * inner), color, alpha);
+        }
+    }
+
+    /** Duas fitas cruzadas entre dois pontos. */
+    private static void ribbon(VertexConsumer out, Matrix4f m, Vec3 from, Vec3 to, float width,
+                               int color, float alpha) {
+        Vec3 dir = to.subtract(from).normalize();
+        Vec3 side = dir.cross(Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+        for (Vec3 offset : new Vec3[] {side.scale(width), dir.cross(side).scale(width)}) {
+            quad(out, m, from.add(offset), to.add(offset), to.subtract(offset), from.subtract(offset), color, alpha);
+        }
+    }
+}

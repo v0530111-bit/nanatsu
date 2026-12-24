@@ -3,6 +3,7 @@ on: [push, workflow_dispatch]
 jobs:
   jar:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
     steps:
@@ -14,9 +15,22 @@ jobs:
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: aldoria-jar, path: build/libs/*.jar }
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - run: mkdir -p run && printf 'lang:pt_br\nonboardAccessibility:false\nguiScale:2\npauseOnLostFocus:false\nrenderDistance:4\nsoundCategory_master:0.0\n' > run/options.txt
+      - name: Teste dentro do jogo
+        env: { ALDORIA_PREVIEW: '1' }
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 gradle runClient | tee jogo.log
+          grep "ALDORIA_TEST" jogo.log
+          grep -q "ALDORIA_TEST DONE falhas=0" jogo.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas, path: run/screenshots/ }
       - name: Publicar o .jar para download direto
         if: github.ref == 'refs/heads/claude/aldoria-base'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view teste >/dev/null 2>&1 || gh release create teste --prerelease --target "$GITHUB_SHA" --title "Versao de teste" --notes "Forge 1.20.1 (47.3.0+). Coloque o .jar na pasta mods."
+          for old in $(gh release view teste --json assets --jq '.assets[].name'); do gh release delete-asset teste "$old" -y; done
           gh release upload teste build/libs/*.jar --clobber

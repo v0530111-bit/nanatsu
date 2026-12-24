@@ -1,6 +1,7 @@
 package br.aldoria.forge.client;
 
 import br.aldoria.core.PlayerProfile;
+import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
 import br.aldoria.forge.net.ActionPacket;
@@ -37,7 +38,7 @@ public final class AldoriaScreen extends Screen {
     private Race selected = Race.HUMAN;
     private boolean confirming;
     private final long opened = Util.getMillis();
-    private long tabChanged = opened, lastFrame = opened, burstAt;
+    private long tabChanged = opened, lastFrame = opened;
     private float dt, indicator, scale = 1, originX, originY;
     private float shownXp, shownEnergy, shownPower;
     private final float[] shownStats = new float[Stat.values().length];
@@ -99,7 +100,6 @@ public final class AldoriaScreen extends Screen {
             case 2 -> stats(g, off, mx, my);
             default -> power(g, off, mx, my, now);
         }
-        burst(g, now);
         g.pose().popPose();
     }
 
@@ -253,24 +253,36 @@ public final class AldoriaScreen extends Screen {
             g.drawCenteredString(font, tr("menu.no_race"), W / 2 + off, 110, TEXT);
             return;
         }
-        double left = ClientProfile.cooldownSeconds();
-        float ready = (float) (1 - left * 20 / r.abilityCooldownTicks);
-        emblem(g, W / 2 + off, 94, 28, r, now);
-        for (int i = 0; i < 72; i++) {   // anel de recarga
-            double a = i / 72.0 * Math.PI * 2 - Math.PI / 2;
-            int x = W / 2 + off + (int) Math.round(Math.cos(a) * 42), y = 94 + (int) Math.round(Math.sin(a) * 42);
-            g.fill(x - 1, y - 1, x + 1, y + 1, i < ready * 72 ? color(r) : 0x50FFFFFF);
+        g.drawCenteredString(font, tr("menu.power_points", p.powerPoints()), W / 2 + off, 47,
+                p.powerPoints() > 0 ? GOLD : MUTED);
+        for (int slot = 0; slot < Power.SLOTS; slot++) {
+            Power power = Power.of(r, slot);
+            int x = 12 + off, y = 59 + slot * 44;
+            boolean unlocked = p.unlocked(slot);
+            float h = hovering("card" + slot, mx, my, x, y, 316, 40);
+            g.fill(x, y, x + 316, y + 40, mix(0x90100C1A, 0xC02C2146, h));
+            g.fill(x, y, x + 3, y + 40, unlocked ? color(r) : 0xFF55505F);
+            g.drawString(font, tr("power." + power.id), x + 9, y + 5, unlocked ? color(r) : MUTED, true);
+            for (int i = 0; i < Power.MAX_RANK; i++) {
+                diamond(g, x + 190 + i * 9, y + 9, 3, i < p.rank(slot) ? GOLD : 0xFF3A3448);
+            }
+            g.drawString(font, tr("power." + power.id + ".desc"), x + 9, y + 17, TEXT, false);
+            g.drawString(font, unlocked ? tr("menu.cost", power.cost, power.cooldownTicks / 20)
+                    : tr("menu.unlock", power.unlockLevel()), x + 9, y + 28, MUTED, false);
+            button(g, "up" + slot, x + 250, y + 3, 62, 16, tr("menu.evolve"),
+                    unlocked && p.powerPoints() > 0 && p.rank(slot) < Power.MAX_RANK, mx, my,
+                    () -> send(ActionPacket.evolve(slot)));
+            double left = ClientProfile.cooldownSeconds(slot);
+            Component label = left > 0 ? Component.literal((int) Math.ceil(left) + "s") : tr("menu.use");
+            button(g, "use" + slot, x + 250, y + 21, 62, 16, label,
+                    unlocked && left <= 0 && p.energy() >= power.cost, mx, my, () -> send(ActionPacket.power(slot)));
         }
-        g.drawCenteredString(font, tr("ability." + r.id), W / 2 + off, 142, color(r));
-        wrap(g, tr("ability." + r.id + ".desc"), 40 + off, 155, 260, MUTED);
-        g.drawCenteredString(font, tr("menu.cost", r.abilityCost, r.abilityCooldownTicks / 20), W / 2 + off, 178, TEXT);
-        boolean can = left <= 0 && p.energy() >= r.abilityCost;
-        Component label = left > 0 ? tr("menu.wait", (int) Math.ceil(left))
-                : tr(p.energy() >= r.abilityCost ? "menu.use" : "menu.no_energy");
-        button(g, "use", W / 2 - 60 + off, 192, 120, 20, label, can, mx, my, () -> {
-            burstAt = Util.getMillis();
-            send(ActionPacket.ability());
-        });
+        boolean can = p.awakened() || p.level() >= PlayerProfile.AWAKEN_LEVEL
+                && p.energy() >= PlayerProfile.AWAKEN_MIN_ENERGY;
+        Component label = p.level() < PlayerProfile.AWAKEN_LEVEL
+                ? tr("menu.awaken_locked", PlayerProfile.AWAKEN_LEVEL)
+                : tr(p.awakened() ? "menu.awaken_off" : "menu.awaken_on");
+        button(g, "awaken", W / 2 - 80 + off, 195, 160, 18, label, can, mx, my, () -> send(ActionPacket.awaken()));
     }
 
     // ---------------- peças ----------------
@@ -302,18 +314,6 @@ public final class AldoriaScreen extends Screen {
             line(g, cx + Mth.cos(a) * ra, cy + Mth.sin(a) * ra, cx + Mth.cos(b) * rb, cy + Mth.sin(b) * rb, TEXT);
         }
         diamond(g, cx, cy, Math.max(3, radius / 6), c);
-    }
-
-    private void burst(GuiGraphics g, long now) {
-        float t = (now - burstAt) / 600f;
-        if (t >= 1 || tab != 3 || ClientProfile.DATA.race() == null) return;
-        int c = color(ClientProfile.DATA.race()) & 0xFFFFFF, alpha = (int) (255 * (1 - t));
-        for (int i = 0; i < 40; i++) {
-            double a = i / 40.0 * Math.PI * 2;
-            double d = 20 + t * (60 + i % 5 * 12);
-            int x = W / 2 + (int) (Math.cos(a) * d), y = 94 + (int) (Math.sin(a) * d * 0.7);
-            if (x > 4 && x < W - 4 && y > 4 && y < H - 4) g.fill(x - 1, y - 1, x + 2, y + 2, alpha << 24 | c);
-        }
     }
 
     private void button(GuiGraphics g, String id, int x, int y, int w, int h, Component label, boolean enabled,
@@ -386,7 +386,7 @@ public final class AldoriaScreen extends Screen {
         return result;
     }
 
-    private static int color(Race r) { return RACE_COLORS[r.ordinal()]; }
+    static int color(Race r) { return RACE_COLORS[r.ordinal()]; }
     private static Component tr(String key, Object... args) { return Component.translatable("aldoria." + key, args); }
     private static Component raceName(Race r) { return tr("race." + r.id); }
 

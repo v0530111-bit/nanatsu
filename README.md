@@ -9,12 +9,16 @@ RPG original para Minecraft 1.20.1 + Forge. Veja `docs/ARQUITETURA.md`.
 ## Instalar
 Instale o Forge 47.3.0 ou mais novo para 1.20.1 e copie o `.jar` para a pasta `mods`.
 
+## Controles
+M menu | Z, X, V poderes | G despertar (nível 10) | R esquiva
+
 ## Testar no jogo
 Aperte **M** para abrir o menu (teclas 1 a 4 trocam de aba). Os comandos continuam valendo:
 
     /aldoria raca humano|demonio|celestial|fada|gigante|vampiro
     /aldoria status
-    /aldoria habilidade
+    /aldoria poder 1|2|3
+    /aldoria despertar
     /aldoria atributo forca|vitalidade|agilidade|espirito <pontos>
     /aldoria xp <valor>      (operador)
     /aldoria reiniciar       (operador)

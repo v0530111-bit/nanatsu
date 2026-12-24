@@ -1,6 +1,7 @@
 package br.aldoria.forge;
 
 import br.aldoria.core.PlayerProfile;
+import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
 import br.aldoria.forge.net.Network;
@@ -29,24 +30,54 @@ public final class Actions {
         return ok("aldoria.stat.ok", Component.translatable("aldoria.stat." + stat.id), p.stat(stat), p.freePoints());
     }
 
-    public static Result ability(ServerPlayer player) {
+    public static Result power(ServerPlayer player, int slot) {
         if (!player.isAlive() || player.isSpectator()) return fail("aldoria.ability.blocked");
         PlayerProfile p = profile(player);
         long now = now(player);
-        return switch (p.useAbility(now)) {
+        return switch (p.usePower(slot, now)) {
             case OK -> {
-                RaceEffects.ability(player, p.race());
+                Power power = Power.of(p.race(), slot);
+                Powers.cast(player, p, power);
                 sync(player, p);
-                yield ok("aldoria.ability.ok", (int) p.energy());
+                yield ok("aldoria.ability.ok", Component.translatable("aldoria.power." + power.id));
             }
             case NO_RACE -> fail("aldoria.race.none");
+            case LOCKED -> fail("aldoria.power.locked");
             case NO_ENERGY -> fail("aldoria.ability.energy");
-            case COOLDOWN -> fail("aldoria.ability.cooldown", (p.abilityReadyAt() - now + 19) / 20);
+            case COOLDOWN -> fail("aldoria.ability.cooldown", (p.readyAt(slot) - now + 19) / 20);
         };
     }
 
+    public static Result evolve(ServerPlayer player, int slot) {
+        PlayerProfile p = profile(player);
+        if (!p.evolve(slot)) return fail("aldoria.evolve.fail");
+        sync(player, p);
+        return ok("aldoria.evolve.ok", Component.translatable("aldoria.power." + Power.of(p.race(), slot).id), p.rank(slot));
+    }
+
+    public static Result awaken(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator()) return fail("aldoria.ability.blocked");
+        PlayerProfile p = profile(player);
+        if (!p.toggleAwakening()) return fail("aldoria.awaken.fail", PlayerProfile.AWAKEN_LEVEL);
+        RaceEffects.applyAttributes(player, p);
+        if (p.awakened()) Powers.awakenBurst(player, p);
+        sync(player, p);
+        return ok(p.awakened() ? "aldoria.awaken.on" : "aldoria.awaken.off");
+    }
+
+    public static Result dodge(ServerPlayer player) {
+        if (!player.isAlive() || player.isSpectator() || player.isPassenger()) return fail("aldoria.ability.blocked");
+        PlayerProfile p = profile(player);
+        if (!p.dodge(now(player))) return fail("aldoria.dodge.fail");
+        Powers.dodge(player, p);
+        sync(player, p);
+        return ok("aldoria.dodge.ok");
+    }
+
     static void sync(ServerPlayer player, PlayerProfile p) {
-        Network.send(player, new SyncPacket(ProfileProvider.save(p), Math.max(0, p.abilityReadyAt() - now(player))));
+        long[] left = p.readyAtCopy();
+        for (int i = 0; i < left.length; i++) left[i] = Math.max(0, left[i] - now(player));
+        Network.send(player, new SyncPacket(ProfileProvider.save(p), left, p.awakened()));
     }
 
     static PlayerProfile profile(ServerPlayer player) {

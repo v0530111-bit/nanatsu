@@ -9,20 +9,21 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
 /** Cópia do perfil enviada ao cliente. */
-public record SyncPacket(CompoundTag profile, long cooldownLeft) {
+public record SyncPacket(CompoundTag profile, long[] cooldownLeft, boolean awakened) {
     void encode(FriendlyByteBuf buf) {
         buf.writeNbt(profile);
-        buf.writeVarLong(cooldownLeft);
+        buf.writeLongArray(cooldownLeft);
+        buf.writeBoolean(awakened);
     }
 
     static SyncPacket decode(FriendlyByteBuf buf) {
-        return new SyncPacket(buf.readNbt(), buf.readVarLong());
+        return new SyncPacket(buf.readNbt(), buf.readLongArray(), buf.readBoolean());
     }
 
     void handle(Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
         ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> ClientProfile.accept(profile, cooldownLeft)));
+                () -> () -> ClientProfile.accept(profile, cooldownLeft, awakened)));
         ctx.setPacketHandled(true);
     }
 }

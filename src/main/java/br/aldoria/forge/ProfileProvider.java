@@ -52,7 +52,8 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
         tag.putLong("xp", profile.xp());
         tag.putInt("points", profile.freePoints());
         tag.putDouble("energy", profile.energy());
-        tag.putLong("readyAt", profile.abilityReadyAt());
+        tag.putLongArray("cooldowns", profile.readyAtCopy());
+        tag.putIntArray("ranks", profile.ranksCopy());
         for (Stat stat : Stat.values()) tag.putInt(stat.id, profile.stat(stat));
         return tag;
     }
@@ -61,6 +62,6 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
         Map<Stat, Integer> stats = new EnumMap<>(Stat.class);
         for (Stat stat : Stat.values()) stats.put(stat, tag.getInt(stat.id));
         profile.restore(Race.byId(tag.getString("race")), tag.getInt("level"), tag.getLong("xp"),
-                tag.getInt("points"), stats, tag.getDouble("energy"), tag.getLong("readyAt"));
+                tag.getInt("points"), stats, tag.getDouble("energy"), tag.getLongArray("cooldowns"), tag.getIntArray("ranks"));
     }
 }

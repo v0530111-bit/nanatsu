@@ -1,6 +1,7 @@
 package br.aldoria.forge;
 
 import br.aldoria.core.PlayerProfile;
+import br.aldoria.core.Power;
 import br.aldoria.core.Race;
 import br.aldoria.core.Stat;
 import com.mojang.brigadier.CommandDispatcher;
@@ -28,7 +29,13 @@ final class AldoriaCommands {
                             .executes(ctx -> spend(ctx, stat)))));
         }
         root.then(Commands.literal("status").executes(AldoriaCommands::status));
-        root.then(Commands.literal("habilidade").executes(AldoriaCommands::ability));
+        for (int i = 0; i < Power.SLOTS; i++) {
+            int slot = i;
+            root.then(Commands.literal("poder").then(Commands.literal(Integer.toString(i + 1))
+                    .executes(ctx -> report(ctx, Actions.power(ctx.getSource().getPlayerOrException(), slot)))));
+        }
+        root.then(Commands.literal("despertar")
+                .executes(ctx -> report(ctx, Actions.awaken(ctx.getSource().getPlayerOrException()))));
 
         // Somente operadores: para testes
         root.then(Commands.literal("xp").requires(s -> s.hasPermission(2))
@@ -71,10 +78,6 @@ final class AldoriaCommands {
                 PlayerProfile.xpToNext(p.level()), (int) p.energy(), (int) p.maxEnergy(), p.combatPower()));
         return ok(ctx, Component.translatable("aldoria.status.stats", p.stat(Stat.STRENGTH),
                 p.stat(Stat.VITALITY), p.stat(Stat.AGILITY), p.stat(Stat.SPIRIT), p.freePoints()));
-    }
-
-    private static int ability(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        return report(ctx, Actions.ability(ctx.getSource().getPlayerOrException()));
     }
 
     private static int report(CommandContext<CommandSourceStack> ctx, Actions.Result result) {

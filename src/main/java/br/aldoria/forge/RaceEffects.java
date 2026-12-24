@@ -9,13 +9,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
-/** Traduz o perfil em atributos, passivas e habilidades raciais. */
+/** Traduz o perfil em atributos, passivas. */
 final class RaceEffects {
     private static final UUID HEALTH_ID = UUID.fromString("7b0d2f6e-6c1b-4f0a-9a57-1f2f6f3c9a01");
     private static final UUID DAMAGE_ID = UUID.fromString("7b0d2f6e-6c1b-4f0a-9a57-1f2f6f3c9a02");
@@ -59,48 +58,6 @@ final class RaceEffects {
             }
             case GIANT -> give(player, MobEffects.DAMAGE_RESISTANCE, 60, 0);
             case HUMAN, FAIRY -> { }   // humano: bônus de XP; fada: imune a queda
-        }
-    }
-
-    /** Habilidade ativa da raça (custo e recarga já cobrados). */
-    static void ability(ServerPlayer player, Race race) {
-        switch (race) {
-            case HUMAN -> {            // Determinação
-                give(player, MobEffects.DAMAGE_BOOST, 200, 0);
-                give(player, MobEffects.DAMAGE_RESISTANCE, 200, 0);
-            }
-            case DEMON -> {            // Pulso sombrio
-                for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
-                        player.getBoundingBox().inflate(5), e -> e != player && !player.isAlliedTo(e))) {
-                    if (target.hurt(player.damageSources().indirectMagic(player, player), 8)) {
-                        target.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 0), player);
-                    }
-                }
-            }
-            case CELESTIAL -> {        // Graça: cura a si e a jogadores próximos
-                for (ServerPlayer ally : player.serverLevel().getEntitiesOfClass(ServerPlayer.class,
-                        player.getBoundingBox().inflate(8), p -> p == player || player.isAlliedTo(p))) {
-                    ally.heal(8);
-                }
-            }
-            case FAIRY -> {            // Voo de pólen
-                give(player, MobEffects.LEVITATION, 30, 2);
-                give(player, MobEffects.SLOW_FALLING, 200, 0);
-            }
-            case GIANT -> {            // Tremor
-                for (LivingEntity target : player.level().getEntitiesOfClass(LivingEntity.class,
-                        player.getBoundingBox().inflate(6, 2, 6),
-                        e -> e != player && e.onGround() && !player.isAlliedTo(e))) {
-                    if (target.hurt(player.damageSources().playerAttack(player), 6)) {
-                        target.push(0, 0.8, 0);
-                        target.hurtMarked = true;
-                    }
-                }
-            }
-            case VAMPIRE -> {          // Sede
-                give(player, MobEffects.MOVEMENT_SPEED, 160, 1);
-                give(player, MobEffects.REGENERATION, 160, 1);
-            }
         }
     }
 

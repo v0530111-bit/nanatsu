@@ -10,7 +10,7 @@ public final class CoreTest {
 
     public static void main(String[] args) {
         PlayerProfile p = new PlayerProfile();
-        check(p.useAbility(0) == PlayerProfile.UseResult.NO_RACE, "sem raça não usa habilidade");
+        check(p.usePower(0, 0) == PlayerProfile.UseResult.NO_RACE, "sem raça não usa habilidade");
         check(p.combatPower() == 0, "sem raça não tem poder");
         check(p.chooseRace(Race.GIANT), "escolhe raça");
         check(!p.chooseRace(Race.FAIRY), "raça é definitiva");
@@ -24,12 +24,24 @@ public final class CoreTest {
         long before = p.combatPower();
         check(p.spend(Stat.STRENGTH, 3) && p.combatPower() > before, "força aumenta poder");
 
-        check(p.useAbility(1000) == PlayerProfile.UseResult.OK, "usa habilidade");
-        check(p.useAbility(1001) == PlayerProfile.UseResult.COOLDOWN, "respeita recarga");
-        check(p.useAbility(1800) == PlayerProfile.UseResult.OK, "recarga termina");
-        check(p.useAbility(2600) == PlayerProfile.UseResult.NO_ENERGY, "energia limita");
+        check(p.usePower(1, 1000) == PlayerProfile.UseResult.LOCKED, "poder 2 bloqueado");
+        check(p.usePower(0, 1000) == PlayerProfile.UseResult.OK, "usa poder");
+        check(p.usePower(0, 1001) == PlayerProfile.UseResult.COOLDOWN, "respeita recarga");
+        check(p.usePower(0, 1300) == PlayerProfile.UseResult.OK, "recarga termina");
+        check(p.usePower(0, 1600) == PlayerProfile.UseResult.NO_ENERGY, "energia limita");
         p.regenerate(10_000);
         check(p.energy() == p.maxEnergy(), "regeneração respeita o máximo");
+        check(!p.toggleAwakening(), "despertar exige nível");
+        check(p.powerPoints() == 1 && p.evolve(0) && p.rank(0) == 2 && !p.evolve(0), "evolução");
+        check(p.dodge(0) && !p.dodge(1), "esquiva tem recarga");
+        p.addXp(1_000_000);
+        p.regenerate(10_000);
+        long normal = p.combatPower();
+        check(p.toggleAwakening() && p.combatPower() > normal, "despertar fortalece");
+        p.regenerate(10_000);
+        check(!p.awakened(), "despertar acaba sem energia");
+        for (Race r : Race.values())
+            for (int i = 0; i < Power.SLOTS; i++) check(Power.of(r, i) != null, "poder " + r + " " + i);
 
         PlayerProfile copy = new PlayerProfile();
         copy.copyFrom(p);
