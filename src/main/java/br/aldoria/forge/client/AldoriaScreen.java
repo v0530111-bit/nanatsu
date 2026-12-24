@@ -257,6 +257,7 @@ public final class AldoriaScreen extends Screen {
                 p.powerPoints() > 0 ? GOLD : MUTED);
         for (int slot = 0; slot < Power.SLOTS; slot++) {
             Power power = Power.of(r, slot);
+            int index = slot;
             int x = 12 + off, y = 59 + slot * 44;
             boolean unlocked = p.unlocked(slot);
             float h = hovering("card" + slot, mx, my, x, y, 316, 40);
@@ -271,11 +272,11 @@ public final class AldoriaScreen extends Screen {
                     : tr("menu.unlock", power.unlockLevel()), x + 9, y + 28, MUTED, false);
             button(g, "up" + slot, x + 250, y + 3, 62, 16, tr("menu.evolve"),
                     unlocked && p.powerPoints() > 0 && p.rank(slot) < Power.MAX_RANK, mx, my,
-                    () -> send(ActionPacket.evolve(slot)));
+                    () -> send(ActionPacket.evolve(index)));
             double left = ClientProfile.cooldownSeconds(slot);
             Component label = left > 0 ? Component.literal((int) Math.ceil(left) + "s") : tr("menu.use");
             button(g, "use" + slot, x + 250, y + 21, 62, 16, label,
-                    unlocked && left <= 0 && p.energy() >= power.cost, mx, my, () -> send(ActionPacket.power(slot)));
+                    unlocked && left <= 0 && p.energy() >= power.cost, mx, my, () -> send(ActionPacket.power(index)));
         }
         boolean can = p.awakened() || p.level() >= PlayerProfile.AWAKEN_LEVEL
                 && p.energy() >= PlayerProfile.AWAKEN_MIN_ENERGY;
