@@ -44,6 +44,7 @@ final class AldoriaCommands {
                     PlayerProfile p = profile(player);
                     p.reset();
                     RaceEffects.applyAttributes(player, p);
+                    Actions.sync(player, p);
                     return 1;
                 }));
         dispatcher.register(root);
@@ -55,20 +56,12 @@ final class AldoriaCommands {
     }
 
     private static int choose(CommandContext<CommandSourceStack> ctx, Race race) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        PlayerProfile p = profile(player);
-        if (!p.chooseRace(race)) return fail(ctx, "aldoria.race.already");
-        RaceEffects.applyAttributes(player, p);
-        player.setHealth(player.getMaxHealth());
-        return ok(ctx, Component.translatable("aldoria.race.chosen", race.id));
+        return report(ctx, Actions.choose(ctx.getSource().getPlayerOrException(), race));
     }
 
     private static int spend(CommandContext<CommandSourceStack> ctx, Stat stat) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        PlayerProfile p = profile(player);
-        if (!p.spend(stat, IntegerArgumentType.getInteger(ctx, "pontos"))) return fail(ctx, "aldoria.stat.fail");
-        RaceEffects.applyAttributes(player, p);
-        return ok(ctx, Component.translatable("aldoria.stat.ok", stat.id, p.stat(stat), p.freePoints()));
+        return report(ctx, Actions.spend(ctx.getSource().getPlayerOrException(), stat,
+                IntegerArgumentType.getInteger(ctx, "pontos")));
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -81,24 +74,13 @@ final class AldoriaCommands {
     }
 
     private static int ability(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = ctx.getSource().getPlayerOrException();
-        if (!player.isAlive() || player.isSpectator()) return 0;
-        PlayerProfile p = profile(player);
-        // tempo do mundo principal: igual em todas as dimensões
-        long now = player.server.overworld().getGameTime();
-        return switch (p.useAbility(now)) {
-            case OK -> {
-                RaceEffects.ability(player, p.race());
-                yield ok(ctx, Component.translatable("aldoria.ability.ok", (int) p.energy()));
-            }
-            case NO_RACE -> fail(ctx, "aldoria.race.none");
-            case NO_ENERGY -> fail(ctx, "aldoria.ability.energy");
-            case COOLDOWN -> {
-                ctx.getSource().sendFailure(Component.translatable("aldoria.ability.cooldown",
-                        (p.abilityReadyAt() - now + 19) / 20));
-                yield 0;
-            }
-        };
+        return report(ctx, Actions.ability(ctx.getSource().getPlayerOrException()));
+    }
+
+    private static int report(CommandContext<CommandSourceStack> ctx, Actions.Result result) {
+        if (result.success()) return ok(ctx, result.message());
+        ctx.getSource().sendFailure(result.message());
+        return 0;
     }
 
     private static int ok(CommandContext<CommandSourceStack> ctx, Component message) {

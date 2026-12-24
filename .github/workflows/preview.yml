@@ -1,0 +1,19 @@
+name: preview
+on: [push, workflow_dispatch]
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.8' }
+      - run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri
+      - run: mkdir -p run && printf 'lang:pt_br\nonboardAccessibility:false\nguiScale:2\nsoundCategory_master:0.0\n' > run/options.txt
+      - run: xvfb-run -a -s "-screen 0 1280x720x24" timeout 900 gradle runClient
+        env: { ALDORIA_PREVIEW: '1' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas, path: run/screenshots/, if-no-files-found: error }

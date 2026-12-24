@@ -48,9 +48,16 @@ public final class GameEvents {
 
     private static void refresh(Player player) {
         if (player instanceof ServerPlayer server) {
-            server.getCapability(ProfileProvider.PROFILE)
-                    .ifPresent(profile -> RaceEffects.applyAttributes(server, profile));
+            server.getCapability(ProfileProvider.PROFILE).ifPresent(profile -> {
+                RaceEffects.applyAttributes(server, profile);
+                Actions.sync(server, profile);
+            });
         }
+    }
+
+    @SubscribeEvent
+    public static void changeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        refresh(event.getEntity());
     }
 
     @SubscribeEvent
@@ -61,6 +68,7 @@ public final class GameEvents {
             if (profile.race() == null) return;
             profile.regenerate(1);
             RaceEffects.passive(player, profile.race());
+            Actions.sync(player, profile);
         });
     }
 
@@ -77,9 +85,14 @@ public final class GameEvents {
     }
 
     static void grantXp(ServerPlayer player, PlayerProfile profile, long amount) {
-        if (profile.addXp(amount) == 0) return;
+        int levels = profile.addXp(amount);
+        if (levels == 0) {
+            Actions.sync(player, profile);
+            return;
+        }
         RaceEffects.applyAttributes(player, profile);
         player.sendSystemMessage(Component.translatable("aldoria.level_up", profile.level(), profile.freePoints()));
+        Actions.sync(player, profile);
     }
 
     @SubscribeEvent

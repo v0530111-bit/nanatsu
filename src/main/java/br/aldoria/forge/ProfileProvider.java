@@ -37,6 +37,15 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
 
     @Override
     public CompoundTag serializeNBT() {
+        return save(profile);
+    }
+
+    @Override
+    public void deserializeNBT(CompoundTag tag) {
+        load(profile, tag);
+    }
+
+    public static CompoundTag save(PlayerProfile profile) {
         CompoundTag tag = new CompoundTag();
         if (profile.race() != null) tag.putString("race", profile.race().id);
         tag.putInt("level", profile.level());
@@ -48,8 +57,7 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
         return tag;
     }
 
-    @Override
-    public void deserializeNBT(CompoundTag tag) {
+    public static void load(PlayerProfile profile, CompoundTag tag) {
         Map<Stat, Integer> stats = new EnumMap<>(Stat.class);
         for (Stat stat : Stat.values()) stats.put(stat, tag.getInt(stat.id));
         profile.restore(Race.byId(tag.getString("race")), tag.getInt("level"), tag.getLong("xp"),
