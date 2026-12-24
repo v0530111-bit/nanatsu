@@ -18,5 +18,5 @@ Instale o Forge 47.3.0 ou mais novo para 1.20.1 e copie o `.jar` para a pasta `m
     /aldoria reiniciar       (operador)
 
 ## Estado
-As regras em `core` foram compiladas e testadas. A camada `forge` e o build Gradle
-**ainda não foram compilados nem testados em jogo**.
+O build Gradle compila no GitHub Actions e as regras em `core` passam nos testes.
+**Ainda não foi testado dentro do jogo.**

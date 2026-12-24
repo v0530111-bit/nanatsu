@@ -42,9 +42,9 @@ Chefes: os Regentes do Eclipse, com 3 fases cada.
 | # | Etapa | Estado |
 |---|---|---|
 | 1 | Arquitetura | feito |
-| 2-3 | Ambiente e estrutura | escrito; build Forge ainda não executado |
-| 4 | Raças (passivas e 1 habilidade ativa) | escrito; transformações pendentes |
-| 5 | Atributos, níveis, XP, poder de combate | escrito |
+| 2-3 | Ambiente e estrutura | compila no GitHub Actions |
+| 4 | Raças (passivas e 1 habilidade ativa) | compila; falta testar em jogo; transformações pendentes |
+| 5 | Atributos, níveis, XP, poder de combate | compila; falta testar em jogo |
 | 6 | Sistema de poderes e evolução | pendente |
 | 7 | Combate: combos, bloqueio, esquiva, contra-ataque, carregados | pendente |
 | 8 | Heróis e NPCs (IA, classes, equipamentos) | pendente |
