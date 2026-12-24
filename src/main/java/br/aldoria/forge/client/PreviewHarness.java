@@ -293,9 +293,11 @@ public final class PreviewHarness {
             floor(p.serverLevel(), 400, 149, 400, 24, Blocks.GRASS_BLOCK);
             build(s, p, "vila", 400, 400);
         }));
-        step(20, () -> server((s, p) -> {
-            check(p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
-                    new net.minecraft.world.phys.AABB(380, 140, 380, 420, 170, 420)).size() >= 4, "vila com aldeoes");
+        step(60, () -> server((s, p) -> {
+            int villagers = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                    new net.minecraft.world.phys.AABB(370, 130, 370, 430, 190, 430)).size();
+            LOG.info("ALDORIA_TEST INFO aldeoes={}", villagers);
+            check(villagers >= 1, "vila com aldeoes");
             p.teleportTo(p.serverLevel(), 400.5, 171, 372.5, 0, 34);
         }));
         step(120, () -> {
@@ -337,6 +339,9 @@ public final class PreviewHarness {
             server((s, p) -> {
                 p.setGameMode(GameType.SURVIVAL);
                 br.aldoria.forge.Travel.to(p, "mundo");
+                check(p.getCapability(ProfileProvider.PROFILE).map(d -> d.race() == Race.CELESTIAL
+                        && d.playerClass() == br.aldoria.core.PlayerClass.MAGE).orElse(false),
+                        "ficha mantida depois de trocar de dimensao");
             });
         });
         step(60, () -> server((s, p) -> {

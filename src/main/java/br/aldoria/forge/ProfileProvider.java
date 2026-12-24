@@ -24,7 +24,7 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
             CapabilityManager.get(new CapabilityToken<PlayerProfile>() {});
 
     private final PlayerProfile profile = new PlayerProfile();
-    private final LazyOptional<PlayerProfile> optional = LazyOptional.of(() -> profile);
+    private LazyOptional<PlayerProfile> optional = LazyOptional.of(() -> profile);
 
     static void register(RegisterCapabilitiesEvent event) {
         event.register(PlayerProfile.class);
@@ -32,6 +32,8 @@ public final class ProfileProvider implements ICapabilitySerializable<CompoundTa
 
     void invalidate() {
         optional.invalidate();
+        // o Forge invalida e depois reativa o jogador ao trocar de dimensão: precisa de um novo acesso
+        optional = LazyOptional.of(() -> profile);
     }
 
     @Override

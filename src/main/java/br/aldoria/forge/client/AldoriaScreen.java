@@ -201,7 +201,7 @@ public final class AldoriaScreen extends Screen {
             right(g, Integer.toString(p.stat(stat)), x + w, y, TEXT);
             y += 12;
         }
-        if (p.freePoints() > 0) {
+        if (p.freePoints() > 0 && (p.playerClass() != null || p.level() < PlayerClass.LEVEL)) {
             float pulse = 0.5f + 0.5f * Mth.sin(now / 200f);
             g.drawCenteredString(font, tr("menu.points", p.freePoints()), W / 2 + off, 202, mix(GOLD, TEXT, pulse));
         }
