@@ -421,9 +421,10 @@ public final class PreviewHarness {
         step(5, () -> mc.setScreen(null));
 
         // as armas expostas e um poder de área em ação
+        step(10, () -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         step(10, () -> server((s, p) -> {
             clearMobs(p);
-            p.serverLevel().setDayTime(6000);
+            p.serverLevel().setDayTime(12800);
             var items = java.util.List.of("vesper", "lamina_crepusculo", "martelo_abalo", "arco_alvorada",
                     "adagas_nevoa", "foice_eclipse", "cajado_mares");
             for (int i = 0; i < items.size(); i++) {
@@ -440,9 +441,17 @@ public final class PreviewHarness {
             mc.gui.getChat().clearMessages(true);
         });
         step(5, () -> shot(mc, "print14"));
+        // empunhada, em primeira pessoa
+        step(10, () -> server((s, p) -> p.setItemInHand(InteractionHand.MAIN_HAND,
+                new ItemStack(ModContent.VESPER.get()))));
+        step(40, () -> {
+            mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+            shot(mc, "print16");
+        });
         step(10, () -> server((s, p) -> {
             s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
                     "kill @e[type=minecraft:item_display]");
+            p.serverLevel().setDayTime(18000);
             profile(p).refill();
             spawnTargets(p);
             check(Actions.power(p, 4).success(), "poder de area");
