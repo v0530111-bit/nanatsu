@@ -213,13 +213,13 @@ def staff():
     return a
 
 WEAPONS = [
-    ("vesper", "vesper_paleta", vesper, hands(((80, 0, 0), [0, 2, 5], 1.0), ((0, -70, 12), [2, 2, -1], .42))),
+    ("vesper", "vesper_paleta", vesper, hands(((80, 0, 0), [0, 2, 5], 1.0), ((0, -70, 12), [3, 1, -2], .34))),
     ("lamina_crepusculo", "lamina_paleta", blade, SWORD),
     ("martelo_abalo", "martelo_paleta", hammer, hands(((0, -90, 0), [0, 4, 1], .85), ((0, -90, 20), [1, 2, 0], .5))),
     ("arco_alvorada", "arco_paleta", bow, hands(((0, -90, 0), [0, 2, 1], .8), ((0, -90, 8), [1, 3, 0], .5))),
     ("adagas_nevoa", "adagas_paleta", daggers, SWORD),
-    ("foice_eclipse", "foice_paleta", scythe, hands(((0, -90, 0), [0, 5, 2], .85), ((0, -90, 18), [1, 1, -2], .45))),
-    ("cajado_mares", "cajado_paleta", staff, hands(((0, -90, 0), [0, 5, 1], .85), ((0, -90, 14), [1, 2, -1], .45))),
+    ("foice_eclipse", "foice_paleta", scythe, hands(((0, -90, 0), [0, 5, 2], .85), ((0, -90, 18), [2, 0, -3], .36))),
+    ("cajado_mares", "cajado_paleta", staff, hands(((0, -90, 0), [0, 5, 1], .85), ((0, -90, 14), [2, 1, -2], .38))),
 ]
 
 if __name__ == "__main__":

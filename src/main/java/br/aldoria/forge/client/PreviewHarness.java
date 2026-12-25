@@ -440,7 +440,9 @@ public final class PreviewHarness {
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(true);
         });
+        step(1, () -> mc.options.hideGui = true);
         step(5, () -> shot(mc, "print14"));
+        step(1, () -> mc.options.hideGui = false);
         // empunhada, em primeira pessoa
         step(10, () -> server((s, p) -> p.setItemInHand(InteractionHand.MAIN_HAND,
                 new ItemStack(ModContent.VESPER.get()))));
@@ -461,6 +463,7 @@ public final class PreviewHarness {
             mc.getToasts().clear();
             mc.gui.getChat().clearMessages(true);
             mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+            mc.gui.getChat().clearMessages(true);
             shot(mc, "print15");
         });
         step(60, () -> checkTargets("area fere os inimigos"));
