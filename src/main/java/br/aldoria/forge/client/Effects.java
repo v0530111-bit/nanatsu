@@ -133,6 +133,21 @@ public final class Effects {
                     spike(out, m, head, tail.add(e.dir().scale(0.15)), e.size() * 0.5f, c, 0.9f);
                     crystal(out, m, head, e.size() * 0.45, e.size() * 0.6, c, 1);
                 }
+                case EffectPacket.SLASH -> {
+                    Vec3 look = e.dir().normalize();
+                    Vec3 side = look.cross(new Vec3(0, 1, 0)).normalize();
+                    Vec3 center = at.add(e.dir().scale(Math.min(1, t * 1.15)));
+                    float alpha = 1 - t * t;
+                    int n = 18;
+                    for (int i = 0; i < n; i++) {
+                        double a0 = -1.3 + 2.6 * i / n, a1 = -1.3 + 2.6 * (i + 1) / n;
+                        double w0 = 0.34 * e.size() * Math.cos(a0 * 1.15), w1 = 0.34 * e.size() * Math.cos(a1 * 1.15);
+                        Vec3 o0 = arc(center, side, look, a0, e.size()), o1 = arc(center, side, look, a1, e.size());
+                        quad(out, m, o0, o1, o1.subtract(look.scale(w1)), o0.subtract(look.scale(w0)), c, alpha * 0.8f);
+                        quad(out, m, o0, o1, o1.subtract(look.scale(w1 * 0.3)), o0.subtract(look.scale(w0 * 0.3)),
+                                0xFFFFFF, alpha * 0.7f);
+                    }
+                }
                 default -> { }
             }
         }
@@ -153,6 +168,12 @@ public final class Effects {
         }
         buffers.endBatch();
         pose.popPose();
+    }
+
+    /** Ponto de um crescente aberto para a frente. */
+    private static Vec3 arc(Vec3 center, Vec3 side, Vec3 look, double angle, float radius) {
+        return center.add(side.scale(Math.sin(angle) * radius)).add(look.scale((Math.cos(angle) - 0.6) * radius * 0.6))
+                .add(0, Math.sin(angle) * radius * 0.15, 0);
     }
 
     static void vertex(VertexConsumer out, Matrix4f m, double x, double y, double z, int c, float a) {

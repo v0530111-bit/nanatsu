@@ -21,13 +21,47 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Martelo de golpe carregado. */
-public final class QuakeHammer extends SwordItem {
+public final class QuakeHammer extends SwordItem implements AldoriaWeapon {
     public QuakeHammer(Properties properties) {
         super(Tiers.DIAMOND, 7, -3.2f, properties);
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public int slashColor() {
+        return 0xE0A050;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player user, InteractionHand hand) {
+        if (user.isShiftKeyDown()) {
+            ItemStack stack = user.getItemInHand(hand);
+            if (!(user instanceof ServerPlayer player)) return InteractionResultHolder.success(stack);
+            PlayerProfile profile = Arsenal.use(player, "martelo_fissura", 35, 160);
+            if (profile == null) return InteractionResultHolder.fail(stack);
+            float scale = (float) profile.weaponScale();
+            Vec3 dir = Combat.forward(player);
+            Vec3 origin = player.position();
+            java.util.Set<LivingEntity> struck = new java.util.HashSet<>();
+            for (int i = 1; i <= 7; i++) {
+                Vec3 at = origin.add(dir.scale(i * 2));
+                br.aldoria.forge.combat.Scheduler.later(i * 2, () -> {
+                    for (LivingEntity e : Combat.enemies(player,
+                            new net.minecraft.world.phys.AABB(at, at).inflate(1.6, 2, 1.6))) {
+                        if (!struck.add(e)) continue;
+                        Combat.hit(player, e, 12 * scale);
+                        e.push(0, 0.8, 0);
+                        e.hurtMarked = true;
+                    }
+                    Combat.effect(player, EffectPacket.PILLAR, slashColor(), at, Vec3.ZERO, 0.9f, 14);
+                    Combat.effect(player, EffectPacket.DOME, 0x8A5A30, at, Vec3.ZERO, 1.4f, 8);
+                    player.level().playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE,
+                            net.minecraft.sounds.SoundSource.PLAYERS, 0.25f, 0.6f);
+                });
+            }
+            Combat.animate(player, "slam", 16);
+            return InteractionResultHolder.consume(stack);
+        }
+        Player player = user;
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
@@ -64,7 +98,8 @@ public final class QuakeHammer extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
-        lines.add(Component.translatable("aldoria.hammer.help").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("aldoria.weapon.martelo.a").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("aldoria.weapon.martelo.b").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     @Override

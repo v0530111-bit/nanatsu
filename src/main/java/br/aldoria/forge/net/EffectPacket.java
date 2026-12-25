@@ -10,7 +10,7 @@ import net.minecraftforge.network.NetworkEvent;
 
 /** Pede ao cliente que desenhe um efeito. */
 public record EffectPacket(int shape, int color, Vec3 at, Vec3 dir, float size, int ticks, int follow, String text) {
-    public static final int RING = 0, BEAM = 1, DOME = 2, AURA = 3, PILLAR = 4, TEXT = 5, ORBIT = 6, METEOR = 7, ANIM = 8;
+    public static final int RING = 0, BEAM = 1, DOME = 2, AURA = 3, PILLAR = 4, TEXT = 5, ORBIT = 6, METEOR = 7, ANIM = 8, SLASH = 9;
 
     void encode(FriendlyByteBuf buf) {
         buf.writeVarInt(shape);

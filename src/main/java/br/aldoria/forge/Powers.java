@@ -34,7 +34,7 @@ final class Powers {
         double strength = profile.powerStrength(power.slot);
         sound(player, ModContent.SOUND_CAST.get(), 0.9f + 0.1f * power.slot);
         br.aldoria.forge.combat.Combat.animate(player,
-                power.kind == Power.Kind.BURST ? "slam" : power.kind == Power.Kind.BEAM ? "cast" : "raise", 12);
+                power.kind == Power.Kind.BURST ? "slam" : power.kind == Power.Kind.BEAM || power.kind == Power.Kind.VOLLEY ? "cast" : "raise", 12);
         int color = COLORS[power.race.ordinal()];
         switch (power.kind) {
             case BUFF -> buff(player, power, profile.rank(power.slot), color);
@@ -42,6 +42,9 @@ final class Powers {
             case BEAM -> beam(player, power, (float) strength, color);
             case DASH -> dash(player, power, (float) strength, color);
             case HEAL -> heal(player, power, (float) strength, color);
+            case RAIN -> rain(player, power, (float) strength, color);
+            case VOLLEY -> volley(player, power, (float) strength, color);
+            case FIELD -> field(player, power, (float) strength, color);
             case LEAP -> {
                 give(player, MobEffects.LEVITATION, 25 + 4 * profile.rank(power.slot), 3);
                 give(player, MobEffects.SLOW_FALLING, 200, 0);
@@ -121,6 +124,97 @@ final class Powers {
         effect(player, EffectPacket.BEAM, color, start.add(0, -0.25, 0), stop.subtract(start),
                 power == Power.BOULDER ? 0.55f : 0.28f, 10);
         sound(player, power == Power.CRESCENT ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.WITHER_SHOOT, 1.4f);
+    }
+
+    /** Vários impactos que caem onde o jogador mira. */
+    private static void rain(ServerPlayer player, Power power, float amount, int color) {
+        Vec3 aim = br.aldoria.forge.combat.Combat.aim(player, 22);
+        var level = player.level();
+        int strikes = power == Power.CATACLYSM ? 9 : 6;
+        effect(player, EffectPacket.RING, color, aim.add(0, 0.1, 0), Vec3.ZERO, 5, 40);
+        for (int i = 0; i < strikes; i++) {
+            double a = i * 2.4, r = i == 0 ? 0 : 0.8 + i * 0.45;
+            Vec3 hit = aim.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+            br.aldoria.forge.combat.Scheduler.later(1 + i * 4, () -> {
+                if (gone(player, level)) return;
+                effect(player, EffectPacket.METEOR, color, hit, new Vec3(2, 9, 1),
+                        power == Power.STEELRAIN ? 0.5f : 1.1f, 9);
+            });
+            br.aldoria.forge.combat.Scheduler.later(9 + i * 4, () -> {
+                if (gone(player, level)) return;
+                for (LivingEntity target : enemies(player, new AABB(hit, hit).inflate(2.6))) {
+                    br.aldoria.forge.combat.Combat.hit(player, target, amount);
+                    if (power == Power.CATACLYSM) target.setSecondsOnFire(4);
+                }
+                effect(player, EffectPacket.DOME, color, hit, Vec3.ZERO, 2.4f, 8);
+                level.playSound(null, hit.x, hit.y, hit.z, ModContent.SOUND_METEOR.get(), SoundSource.PLAYERS, 0.5f,
+                        power == Power.STEELRAIN ? 1.6f : 0.8f);
+            });
+        }
+    }
+
+    /** Leque de cinco feixes. */
+    private static void volley(ServerPlayer player, Power power, float amount, int color) {
+        Vec3 start = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        java.util.Set<LivingEntity> struck = new java.util.HashSet<>();
+        for (int i = -2; i <= 2; i++) {
+            Vec3 dir = look.yRot((float) Math.toRadians(i * 12));
+            Vec3 end = player.level().clip(new ClipContext(start, start.add(dir.scale(15)),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+            struck.addAll(br.aldoria.forge.combat.Combat.line(player, start, end, 0.6));
+            effect(player, EffectPacket.BEAM, color, start.add(0, -0.3, 0), end.subtract(start), 0.16f, 12);
+        }
+        for (LivingEntity target : struck) {
+            if (!damage(player, target, amount)) continue;
+            switch (power) {
+                case PETALS -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0), player);
+                case RIFTS -> target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0), player);
+                case BATS -> player.heal(amount * 0.25f);
+                default -> target.setSecondsOnFire(3);
+            }
+        }
+        sound(player, SoundEvents.ILLUSIONER_CAST_SPELL, 1.3f);
+    }
+
+    /** Área que continua agindo por alguns segundos. */
+    private static void field(ServerPlayer player, Power power, float amount, int color) {
+        var level = player.level();
+        boolean aimed = power == Power.CYCLONE || power == Power.SPLIT;
+        Vec3 center = aimed ? br.aldoria.forge.combat.Combat.aim(player, 16) : player.position();
+        float radius = 5.5f;
+        effect(player, EffectPacket.PILLAR, color, center, Vec3.ZERO, radius * 0.8f, 30);
+        effect(player, EffectPacket.DOME, color, center, Vec3.ZERO, radius, 20);
+        for (int i = 0; i < 8; i++) {
+            br.aldoria.forge.combat.Scheduler.later(1 + i * 15, () -> {
+                if (gone(player, level)) return;
+                effect(player, EffectPacket.RING, color, center.add(0, 0.15, 0), Vec3.ZERO, radius, 18);
+                effect(player, EffectPacket.PILLAR, color, center, Vec3.ZERO, radius, 16);
+                AABB area = new AABB(center, center).inflate(radius, 3, radius);
+                for (LivingEntity target : enemies(player, area)) {
+                    br.aldoria.forge.combat.Combat.hit(player, target, amount);
+                    if (power == Power.BLOODMOON) player.heal(1);
+                    if (power == Power.SPLIT) {
+                        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3), player);
+                    }
+                    if (power == Power.CYCLONE) {
+                        Vec3 pull = center.subtract(target.position()).scale(0.18);
+                        target.push(pull.x, 0.18, pull.z);
+                        target.hurtMarked = true;
+                    }
+                }
+                if ((power == Power.BANNER || power == Power.SANCTUM)
+                        && player.position().distanceToSqr(center) < radius * radius) {
+                    if (power == Power.BANNER) give(player, MobEffects.DAMAGE_BOOST, 40, 0);
+                    br.aldoria.forge.combat.Combat.heal(player, radius, power == Power.SANCTUM ? amount * 0.6f : 1);
+                }
+            });
+        }
+        sound(player, SoundEvents.BEACON_POWER_SELECT, 1.2f);
+    }
+
+    private static boolean gone(ServerPlayer player, net.minecraft.world.level.Level level) {
+        return !player.isAlive() || player.hasDisconnected() || player.level() != level;
     }
 
     private static Vec3 forward(ServerPlayer player) {

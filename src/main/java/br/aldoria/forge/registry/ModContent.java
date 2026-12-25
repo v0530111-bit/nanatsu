@@ -76,6 +76,14 @@ public final class ModContent {
             () -> new DuskBlade(new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> HAMMER = ITEMS.register("martelo_abalo",
             () -> new QuakeHammer(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> BOW = ITEMS.register("arco_alvorada",
+            () -> new br.aldoria.forge.item.DawnBow(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> DAGGERS = ITEMS.register("adagas_nevoa",
+            () -> new br.aldoria.forge.item.MistDaggers(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> SCYTHE = ITEMS.register("foice_eclipse",
+            () -> new br.aldoria.forge.item.EclipseScythe(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> STAFF = ITEMS.register("cajado_mares",
+            () -> new br.aldoria.forge.item.TideStaff(new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> SEAL = ITEMS.register("selo_eclipse",
             () -> new EclipseSeal(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final RegistryObject<Item> FRAGMENT = ITEMS.register("fragmento_eclipse",

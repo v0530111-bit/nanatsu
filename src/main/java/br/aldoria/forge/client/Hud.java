@@ -54,22 +54,22 @@ final class Hud {
         g.drawString(font, Component.translatable("aldoria.hud.power", p.combatPower()), 9, 41, 0xFFE8C46A, true);
 
         for (int slot = 0; slot < Power.SLOTS; slot++) {
-            int x = 9 + slot * 41, y = 52;
+            int x = 9 + slot * 24, y = 52;
             Power power = Power.of(p.race(), slot);
             boolean unlocked = p.unlocked(slot);
             double left = ClientProfile.cooldownSeconds(slot);
-            g.fill(x, y, x + 38, y + 30, 0xC008060D);
+            g.fill(x, y, x + 22, y + 30, 0xC008060D);
             if (unlocked && left > 0) {
                 int h = (int) Math.ceil(30 * Math.min(1, left * 20 / power.cooldownTicks));
-                g.fill(x, y + 30 - h, x + 38, y + 30, 0x90505060);
+                g.fill(x, y + 30 - h, x + 22, y + 30, 0x90505060);
             }
             boolean ready = unlocked && left <= 0 && p.energy() >= power.cost;
-            g.renderOutline(x, y, 38, 30, ready ? color : 0xFF55505F);
-            g.drawCenteredString(font, ClientEvents.POWERS[slot].getTranslatedKeyMessage(), x + 19, y + 5,
+            g.renderOutline(x, y, 22, 30, ready ? color : 0xFF55505F);
+            g.drawCenteredString(font, ClientEvents.POWERS[slot].getTranslatedKeyMessage(), x + 11, y + 5,
                     ready ? 0xFFF2EBDD : 0xFF807890);
             String state = !unlocked ? "Lv" + power.unlockLevel() : left > 0 ? (int) Math.ceil(left) + "s"
                     : Integer.toString(power.cost);
-            g.drawCenteredString(font, state, x + 19, y + 18, ready ? 0xFF7FB8FF : 0xFF807890);
+            g.drawCenteredString(font, state, x + 11, y + 18, ready ? 0xFF7FB8FF : 0xFF807890);
         }
         if (p.awakened()) g.drawString(font, Component.translatable("aldoria.hud.awakened"), 6, 90, color, true);
     }

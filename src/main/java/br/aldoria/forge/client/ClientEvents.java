@@ -20,7 +20,8 @@ public final class ClientEvents {
     static final KeyMapping MENU = new KeyMapping("key.aldoria.menu", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, "key.categories.aldoria");
     static final KeyMapping[] POWERS = {
-            key("power1", GLFW.GLFW_KEY_Z), key("power2", GLFW.GLFW_KEY_X), key("power3", GLFW.GLFW_KEY_V)};
+            key("power1", GLFW.GLFW_KEY_Z), key("power2", GLFW.GLFW_KEY_X), key("power3", GLFW.GLFW_KEY_V),
+            key("power4", GLFW.GLFW_KEY_B), key("power5", GLFW.GLFW_KEY_N)};
     static final KeyMapping AWAKEN = key("awaken", GLFW.GLFW_KEY_G);
     static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_R);
 

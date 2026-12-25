@@ -16,7 +16,10 @@ public final class PlayerProfile {
     private final Map<Stat, Integer> stats = new EnumMap<>(Stat.class);
     private double energy;
     private final long[] readyAt = new long[Power.SLOTS];   // tempo do mundo, em ticks
-    private final int[] ranks = {1, 1, 1};
+    private final int[] ranks = new int[Power.SLOTS];
+    {
+        java.util.Arrays.fill(ranks, 1);
+    }
     private boolean awakened;        // não é salvo
     private long dodgeReadyAt;       // não é salvo
     public static final int AWAKEN_LEVEL = 10, AWAKEN_MIN_ENERGY = 30, DODGE_COST = 10;

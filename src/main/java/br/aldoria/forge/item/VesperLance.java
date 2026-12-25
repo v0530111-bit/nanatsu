@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Vésper, a lança astral. Agachar + botão direito troca o modo. */
-public final class VesperLance extends SwordItem {
+public final class VesperLance extends SwordItem implements AldoriaWeapon {
     public enum Mode {
         COMET("cometa", 1, 20, 40, 0x7FB8FF), ORBIT("orbita", 5, 30, 260, 0xC9D6FF),
         METEOR("meteoros", 10, 40, 160, 0xFF9A5C), CONSTELLATION("constelacao", 15, 50, 240, 0xB48CFF);
@@ -48,6 +48,11 @@ public final class VesperLance extends SwordItem {
     public static Mode mode(ItemStack stack) {
         int i = stack.hasTag() ? stack.getTag().getInt("mode") : 0;
         return Mode.values()[Math.floorMod(i, Mode.values().length)];
+    }
+
+    @Override
+    public int slashColor() {
+        return 0x8FA8FF;
     }
 
     @Override

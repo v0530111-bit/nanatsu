@@ -38,6 +38,7 @@ public final class AldoriaScreen extends Screen {
     private record Button(int x, int y, int w, int h, Runnable action) {}
 
     private final List<Button> buttons = new ArrayList<>();
+    private int weapon;
     private final Map<String, Float> hover = new HashMap<>();
     private final float[][] embers = new float[36][4];
     private int tab;
@@ -279,24 +280,24 @@ public final class AldoriaScreen extends Screen {
         for (int slot = 0; slot < Power.SLOTS; slot++) {
             Power power = Power.of(r, slot);
             int index = slot;
-            int x = 12 + off, y = 59 + slot * 44;
+            int x = 12 + off, y = 57 + slot * 27;
             boolean unlocked = p.unlocked(slot);
-            float h = hovering("card" + slot, mx, my, x, y, 316, 40);
-            g.fill(x, y, x + 316, y + 40, mix(0x90100C1A, 0xC02C2146, h));
-            g.fill(x, y, x + 3, y + 40, unlocked ? color(r) : 0xFF55505F);
-            g.drawString(font, tr("power." + power.id), x + 9, y + 5, unlocked ? color(r) : MUTED, true);
+            float h = hovering("card" + slot, mx, my, x, y, 316, 25);
+            g.fill(x, y, x + 316, y + 25, mix(0x90100C1A, 0xC02C2146, h));
+            g.fill(x, y, x + 3, y + 25, unlocked ? color(r) : 0xFF55505F);
+            g.drawString(font, tr("power." + power.id), x + 8, y + 3, unlocked ? color(r) : MUTED, true);
             for (int i = 0; i < Power.MAX_RANK; i++) {
-                diamond(g, x + 190 + i * 9, y + 9, 3, i < p.rank(slot) ? GOLD : 0xFF3A3448);
+                diamond(g, x + 128 + i * 8, y + 7, 3, i < p.rank(slot) ? GOLD : 0xFF3A3448);
             }
-            g.drawString(font, tr("power." + power.id + ".desc"), x + 9, y + 17, TEXT, false);
-            g.drawString(font, unlocked ? tr("menu.cost", power.cost, power.cooldownTicks / 20)
-                    : tr("menu.unlock", power.unlockLevel()), x + 9, y + 28, MUTED, false);
-            button(g, "up" + slot, x + 250, y + 3, 62, 16, tr("menu.evolve"),
+            right(g, unlocked ? power.cost + " / " + power.cooldownTicks / 20 + "s" : "Lv " + power.unlockLevel(),
+                    x + 230, y + 3, MUTED);
+            fitted(g, tr("power." + power.id + ".desc"), x + 8, y + 14, 224, TEXT);
+            button(g, "up" + slot, x + 235, y + 4, 40, 17, tr("menu.evolve"),
                     unlocked && p.powerPoints() > 0 && p.rank(slot) < Power.MAX_RANK, mx, my,
                     () -> send(ActionPacket.evolve(index)));
             double left = ClientProfile.cooldownSeconds(slot);
             Component label = left > 0 ? Component.literal((int) Math.ceil(left) + "s") : tr("menu.use");
-            button(g, "use" + slot, x + 250, y + 21, 62, 16, label,
+            button(g, "use" + slot, x + 277, y + 4, 36, 17, label,
                     unlocked && left <= 0 && p.energy() >= power.cost, mx, my, () -> send(ActionPacket.power(index)));
         }
         boolean can = p.awakened() || p.level() >= PlayerProfile.AWAKEN_LEVEL
@@ -309,27 +310,86 @@ public final class AldoriaScreen extends Screen {
 
     private void arms(GuiGraphics g, int off, int mx, int my) {
         PlayerProfile p = ClientProfile.DATA;
-        g.renderItem(new ItemStack(ModContent.VESPER.get()), 14 + off, 47);
-        g.drawString(font, ModContent.VESPER.get().getDescription(), 36 + off, 47, 0xFFB48CFF, true);
-        g.drawString(font, tr("lance.help"), 36 + off, 57, MUTED, false);
-        for (VesperLance.Mode mode : VesperLance.Mode.values()) {
-            int x = 12 + off, y = 70 + mode.ordinal() * 25;
-            boolean open = p.level() >= mode.level;
-            float h = hovering("mode" + mode.id, mx, my, x, y, 316, 23);
-            g.fill(x, y, x + 316, y + 23, mix(0x90100C1A, 0xC02C2146, h));
-            g.fill(x, y, x + 3, y + 23, open ? 0xFF000000 | mode.color : 0xFF55505F);
-            g.drawString(font, tr("lance." + mode.id), x + 9, y + 3, open ? 0xFF000000 | mode.color : MUTED, true);
-            right(g, open ? mode.cost + " / " + mode.cooldown / 20 + "s" : "Lv " + mode.level, x + 310, y + 3, MUTED);
-            g.drawString(font, tr("lance." + mode.id + ".desc"), x + 9, y + 13, TEXT, false);
+        Weapon[] all = Weapon.values();
+        for (Weapon w : all) {
+            int x = 12 + off, y = 45 + w.ordinal() * 24;
+            boolean selected = w.ordinal() == weapon;
+            float h = hovering("weapon" + w.ordinal(), mx, my, x, y, 118, 22);
+            g.fill(x, y, x + 118, y + 22, selected ? 0xD03A2F52 : mix(0x90100C1A, 0xC02C2146, h));
+            g.fill(x, y, x + (selected ? 3 : 2), y + 22, 0xFF000000 | w.color);
+            g.renderItem(new ItemStack(w.item.get()), x + 6, y + 3);
+            fitted(g, tr("weapon." + w.id + ".name"), x + 27, y + 7, 88, selected ? 0xFF000000 | w.color : TEXT);
+            int index = w.ordinal();
+            buttons.add(new Button(x, y, 118, 22, () -> weapon = index));
         }
-        arm(g, ModContent.BLADE.get(), "blade.help", 14 + off, 173);
-        arm(g, ModContent.HAMMER.get(), "hammer.help", 14 + off, 195);
+
+        Weapon w = all[weapon];
+        int left = 134 + off, color = 0xFF000000 | w.color;
+        g.fill(left, 45, left + 194, 211, 0x90100C1A);
+        g.fill(left, 45, left + 194, 46, color);
+        g.drawCenteredString(font, w.item.get().getDescription(), left + 97, 50, color);
+
+        // a arma em tamanho grande, balançando devagar sobre um brilho
+        float time = net.minecraft.Util.getMillis() / 1000f;
+        boolean lance = w == Weapon.VESPER;
+        int cy = lance ? 88 : 108;
+        float scale = lance ? 3.6f : 5.4f;
+        for (int i = 0; i < 8; i++) {
+            double a = time * 0.6 + i * Math.PI / 4;
+            diamond(g, left + 97 + (int) (Math.cos(a) * scale * 10), cy + (int) (Math.sin(a) * scale * 3), 2, color);
+        }
+        g.pose().pushPose();
+        g.pose().translate(left + 97, cy + Math.sin(time * 2) * 2, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) Math.sin(time) * 6));
+        g.pose().scale(scale, scale, 1);
+        g.renderItem(new ItemStack(w.item.get()), -8, -8);
+        g.pose().popPose();
+
+        if (lance) {
+            for (VesperLance.Mode mode : VesperLance.Mode.values()) {
+                int y = 128 + mode.ordinal() * 20;
+                boolean open = p.level() >= mode.level;
+                g.fill(left + 4, y, left + 6, y + 18, open ? 0xFF000000 | mode.color : 0xFF55505F);
+                g.drawString(font, tr("lance." + mode.id), left + 10, y, open ? 0xFF000000 | mode.color : MUTED, true);
+                right(g, open ? mode.cost + " / " + mode.cooldown / 20 + "s" : "Lv " + mode.level, left + 190, y, MUTED);
+                fitted(g, tr("lance." + mode.id + ".desc"), left + 10, y + 9, 180, TEXT);
+            }
+        } else {
+            fitted(g, tr("weapon." + w.id + ".a"), left + 8, 170, 180, TEXT);
+            fitted(g, tr("weapon." + w.id + ".b"), left + 8, 184, 180, 0xFFC9A0FF);
+            fitted(g, tr("menu.weapon_hint"), left + 8, 199, 180, MUTED);
+        }
     }
 
-    private void arm(GuiGraphics g, Item item, String help, int x, int y) {
-        g.renderItem(new ItemStack(item), x, y);
-        g.drawString(font, item.getDescription(), x + 22, y, GOLD, true);
-        g.drawString(font, tr(help), x + 22, y + 10, MUTED, false);
+    /** Texto que encolhe para caber na largura. */
+    private void fitted(GuiGraphics g, Component text, int x, int y, int max, int color) {
+        float scale = Math.min(1f, max / (float) Math.max(1, font.width(text)));
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
+    }
+
+    private enum Weapon {
+        VESPER("vesper", ModContent.VESPER, 0x8FA8FF), BLADE("lamina", ModContent.BLADE, 0xFF9A50),
+        HAMMER("martelo", ModContent.HAMMER, 0xE0A050), BOW("arco", ModContent.BOW, 0xFFE08A),
+        DAGGERS("adagas", ModContent.DAGGERS, 0xFF5A7A), SCYTHE("foice", ModContent.SCYTHE, 0xB060FF),
+        STAFF("cajado", ModContent.STAFF, 0x4FC8FF);
+
+        final String id;
+        final net.minecraftforge.registries.RegistryObject<Item> item;
+        final int color;
+
+        Weapon(String id, net.minecraftforge.registries.RegistryObject<Item> item, int color) {
+            this.id = id;
+            this.item = item;
+            this.color = color;
+        }
+    }
+
+    void showWeapon(int index) {
+        weapon = index;
     }
 
     private void journal(GuiGraphics g, int off, int mx, int my) {

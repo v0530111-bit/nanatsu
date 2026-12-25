@@ -1,9 +1,9 @@
 package br.aldoria.forge.combat;
 
 import br.aldoria.forge.AldoriaMod;
+import br.aldoria.forge.item.AldoriaWeapon;
+import br.aldoria.forge.item.Arsenal;
 import br.aldoria.forge.item.DuskBlade;
-import br.aldoria.forge.item.VesperLance;
-import br.aldoria.forge.item.QuakeHammer;
 import br.aldoria.forge.net.EffectPacket;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,9 +31,14 @@ public final class MeleeEvents {
 
     @SubscribeEvent
     public static void hurt(LivingHurtEvent event) {
-        if (event.getSource().getDirectEntity() instanceof ServerPlayer player) {
+        // só golpes de verdade: o dano das habilidades não conta para o combo
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                && event.getSource().getDirectEntity() instanceof ServerPlayer player) {
             Item item = player.getMainHandItem().getItem();
-            if (item instanceof DuskBlade || item instanceof VesperLance || item instanceof QuakeHammer) {
+            if (item instanceof AldoriaWeapon weapon) {
+                Combat.effect(player, EffectPacket.SLASH, weapon.slashColor(),
+                        player.position().add(Combat.forward(player)).add(0, 1.1, 0),
+                        Combat.forward(player).scale(0.7), 1.3f, 6);
                 long now = player.level().getGameTime();
                 Combo last = COMBOS.get(player.getUUID());
                 int hits = last != null && now - last.time <= 30 ? last.hits + 1 : 1;
@@ -74,5 +79,6 @@ public final class MeleeEvents {
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         COMBOS.remove(event.getEntity().getUUID());
         ORBIT_UNTIL.remove(event.getEntity().getUUID());
+        Arsenal.forget(event.getEntity().getUUID());
     }
 }

@@ -94,13 +94,13 @@ public final class PreviewHarness {
             p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 8);
         }));
 
-        // todos os 18 poderes, raça por raça
+        // todos os 30 poderes, raça por raça
         step(40, () -> server((s, p) -> {
             PlayerProfile profile = profile(p);
             for (Race race : Race.values()) {
                 profile.reset();
                 profile.chooseRace(race);
-                profile.addXp(60000);
+                profile.addXp(400000);
                 for (int slot = 0; slot < Power.SLOTS; slot++) {
                     profile.refill();
                     check(Actions.power(p, slot).success(), "poder " + Power.of(race, slot).id);
@@ -111,7 +111,7 @@ public final class PreviewHarness {
             p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 8);
         }));
         step(100, () -> send(ActionPacket.race(Race.CELESTIAL)));
-        step(20, () -> command("aldoria xp 60000"));
+        step(20, () -> command("aldoria xp 400000"));
 
         // heróis em fila
         step(40, () -> server((s, p) -> {
@@ -364,9 +364,118 @@ public final class PreviewHarness {
             shot(mc, "print10");
         });
 
+        // armas novas: as duas habilidades de cada uma
+        step(10, () -> server((s, p) -> p.setGameMode(GameType.SURVIVAL)));
+        weapon(mc, ModContent.BLADE, true, "lamina onda");
+        weapon(mc, ModContent.HAMMER, true, "martelo fissura");
+        weapon(mc, ModContent.BOW, true, "arco chuva");
+        weapon(mc, ModContent.DAGGERS, false, "adagas investida");
+        weapon(mc, ModContent.SCYTHE, false, "foice giro");
+        weapon(mc, ModContent.SCYTHE, true, "foice vortice");
+        weapon(mc, ModContent.STAFF, false, "cajado onda");
+        step(10, () -> server((s, p) -> {
+            clearMobs(p);
+            profile(p).refill();
+            p.setHealth(5);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.STAFF.get()));
+        }));
+        step(5, () -> mc.options.keyShift.setDown(true));
+        step(10, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        step(10, () -> {
+            mc.options.keyShift.setDown(false);
+            server((s, p) -> check(p.getHealth() > 9, "cajado cura"));
+        });
+        step(10, () -> server((s, p) -> {
+            p.setHealth(p.getMaxHealth());
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.BOW.get()));
+            profile(p).refill();
+            spawnTargets(p);
+        }));
+        step(20, () -> mc.options.keyUse.setDown(true));
+        step(30, () -> mc.options.keyUse.setDown(false));
+        step(15, () -> checkTargets("arco flecha"));
+        step(5, () -> server((s, p) -> {
+            clearMobs(p);
+            for (String id : new String[] {"arco_alvorada", "adagas_nevoa", "foice_eclipse", "cajado_mares"}) {
+                check(s.getRecipeManager().byKey(new ResourceLocation("aldoria", id)).isPresent(), "receita " + id);
+            }
+        }));
+
+        // vitrine das armas no menu
+        for (int[] view : new int[][] {{0, 11}, {5, 12}}) {
+            step(10, () -> {
+                AldoriaScreen screen = new AldoriaScreen();
+                screen.showTab(4);
+                screen.showWeapon(view[0]);
+                mc.getToasts().clear();
+                mc.setScreen(screen);
+            });
+            step(40, () -> shot(mc, "print" + view[1]));
+        }
+        step(10, () -> {
+            AldoriaScreen screen = new AldoriaScreen();
+            screen.showTab(3);
+            mc.setScreen(screen);
+        });
+        step(40, () -> shot(mc, "print13"));
+        step(5, () -> mc.setScreen(null));
+
+        // as armas expostas e um poder de área em ação
+        step(10, () -> server((s, p) -> {
+            clearMobs(p);
+            p.serverLevel().setDayTime(6000);
+            var items = java.util.List.of("vesper", "lamina_crepusculo", "martelo_abalo", "arco_alvorada",
+                    "adagas_nevoa", "foice_eclipse", "cajado_mares");
+            for (int i = 0; i < items.size(); i++) {
+                s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                        "summon minecraft:item_display " + (4.55 - i * 1.35) + " 201.3 4.5 {item:{id:\"aldoria:"
+                        + items.get(i) + "\",Count:1b},transformation:{translation:[0f,0f,0f],"
+                        + "left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[0.7f,0.7f,0.7f]}}");
+            }
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.SCYTHE.get()));
+            p.teleportTo(p.serverLevel(), 0.5, 200, 0.5, 0, 4);
+        }));
+        step(40, () -> {
+            mc.getToasts().clear();
+            mc.gui.getChat().clearMessages(true);
+        });
+        step(5, () -> shot(mc, "print14"));
+        step(10, () -> server((s, p) -> {
+            s.getCommands().performPrefixedCommand(p.createCommandSourceStack().withPermission(4),
+                    "kill @e[type=minecraft:item_display]");
+            profile(p).refill();
+            spawnTargets(p);
+            check(Actions.power(p, 4).success(), "poder de area");
+            p.teleportTo(p.serverLevel(), 0.5, 202, -5.5, 0, 20);
+        }));
+        step(32, () -> {
+            mc.getToasts().clear();
+            mc.gui.getChat().clearMessages(true);
+            mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false);
+            shot(mc, "print15");
+        });
+        step(60, () -> checkTargets("area fere os inimigos"));
+
         step(20, () -> {
             LOG.info("ALDORIA_TEST DONE falhas={}", failures);
             mc.stop();
+        });
+    }
+
+    /** Usa a arma (agachado ou não) em três alvos e confere se algum foi ferido. */
+    private static void weapon(Minecraft mc, net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> item,
+            boolean sneak, String what) {
+        step(10, () -> server((s, p) -> {
+            p.getCooldowns().removeCooldown(item.get());
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item.get()));
+            profile(p).refill();
+            spawnTargets(p);
+        }));
+        step(5, () -> mc.options.keyShift.setDown(sneak));
+        step(15, () -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+        step(50, () -> {
+            mc.options.keyShift.setDown(false);
+            checkTargets(what);
         });
     }
 

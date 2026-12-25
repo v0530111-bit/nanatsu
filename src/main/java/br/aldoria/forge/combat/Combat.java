@@ -37,6 +37,40 @@ public final class Combat {
         return p;
     }
 
+    /** Dano de habilidade: ignora o intervalo entre golpes, para acertos múltiplos contarem. */
+    public static boolean hit(ServerPlayer player, LivingEntity target, float amount) {
+        target.invulnerableTime = 0;
+        return target.hurt(player.damageSources().indirectMagic(player, player), amount);
+    }
+
+    /** Ponto que o jogador está mirando (bloco ou alcance máximo). */
+    public static Vec3 aim(ServerPlayer player, double range) {
+        return player.pick(range, 0, false).getLocation();
+    }
+
+    /** Inimigos atravessados pelo segmento. */
+    public static List<LivingEntity> line(ServerPlayer player, Vec3 from, Vec3 to, double width) {
+        List<LivingEntity> found = enemies(player, new AABB(from, to).inflate(width + 1));
+        found.removeIf(e -> {
+            AABB box = e.getBoundingBox().inflate(width);
+            return !box.contains(from) && box.clip(from, to).isEmpty();
+        });
+        return found;
+    }
+
+    /** Direção horizontal do olhar. */
+    public static Vec3 forward(ServerPlayer player) {
+        double yaw = Math.toRadians(player.getYRot());
+        return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+    }
+
+    public static void heal(ServerPlayer player, double radius, float amount) {
+        for (ServerPlayer ally : player.serverLevel().getEntitiesOfClass(ServerPlayer.class,
+                player.getBoundingBox().inflate(radius), p -> p == player || player.isAlliedTo(p))) {
+            ally.heal(amount);
+        }
+    }
+
     /** Efeito visível para todos que veem a entidade. */
     public static void effect(Entity source, int shape, int color, Vec3 at, Vec3 dir, float size, int ticks) {
         int follow = shape == EffectPacket.AURA || shape == EffectPacket.ORBIT ? source.getId() : -1;
